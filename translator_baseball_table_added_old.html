@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Detail Creation Helper</title>
+<style>
+    body {
+      font-family: sans-serif;
+      padding: 30px;
+    }
+    h2 {
+      margin-top: 40px;
+      color: #333;
+    }
+    .btn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px 10px 5px 0;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .btn:hover {
+      background-color: #218838;
+    }
+    button {
+      margin: 5px 10px 5px 0;
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #output {
+      margin-top: 30px;
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2em;
+      border: 2px solid #ccc;
+      border-radius: 5px;
+      min-height: 60px;
+      background-color: #f8f8f8;
+      white-space: pre-wrap;
+    }
+    
+    /* 탭 스타일 */
+    .tab-container {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+    }
+    
+    .tab-button {
+      background-color: #f1f1f1;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-size: 16px;
+      margin-right: 5px;
+      border-radius: 5px 5px 0 0;
+      transition: 0.3s;
+    }
+    
+    .tab-button:hover {
+      background-color: #ddd;
+    }
+    
+    .tab-button.active {
+      background-color: #28a745;
+      color: white;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .translation-section {
+      background-color: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .translation-section h3 {
+      color: #333;
+      border-bottom: 2px solid #28a745;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .code-block {
+      background-color: #f4f4f4;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    /* 실시간 번역 스타일 */
+    .translation-container {
+      background-color: #ffffff;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .translation-direction {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+    
+    .direction-btn {
+      background-color: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .direction-btn:hover {
+      background-color: #e9ecef;
+      border-color: #adb5bd;
+    }
+    
+    .direction-btn.active {
+      background-color: #28a745;
+      border-color: #28a745;
+      color: white;
+    }
+    
+    .translation-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .input-area, .output-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .translation-arrow {
+      font-size: 24px;
+      color: #28a745;
+      font-weight: bold;
+    }
+    
+    #translation-input, #translation-output {
+      width: 100%;
+      min-height: 150px;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      resize: vertical;
+      background-color: #fafafa;
+    }
+    
+    #translation-input:focus {
+      outline: none;
+      border-color: #28a745;
+      background-color: #ffffff;
+    }
+    
+    #translation-output {
+      background-color: #f8f9fa;
+      color: #495057;
+    }
+    
+    .input-actions, .output-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .action-btn {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    
+    .action-btn:hover {
+      background-color: #5a6268;
+    }
+    
+    .translation-status {
+      text-align: center;
+      padding: 10px;
+      background-color: #f8f9fa;
+      border-radius: 6px;
+      color: #6c757d;
+      font-style: italic;
+    }
+    
+    .translation-status.translating {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    
+    .translation-status.error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+    
+    .translation-status.success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+  </style>
+</head>
+<body>
+<h1>📝 Detail Creation Helper</h1>
+
+<!-- 탭 네비게이션 -->
+<div class="tab-container">
+  <button class="tab-button active" onclick="openTab('detail-helper')">Detail Helper</button>
+  <button class="tab-button" onclick="openTab('translation-system')">Translation System</button>
+</div>
+
+<!-- Detail Helper 탭 -->
+<div id="detail-helper" class="tab-content active">
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▼ Color🎨</h2><div class="section-content" style="display: block; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button onclick="insertText(`Light Charcoal`)" style="background-color: #595956; color: white;">Light Charcoal</button><button onclick="insertText(`Charcoal`)" style="background-color: #464747; color: white;">Charcoal</button><button onclick="insertText(`Black`)" style="background-color: #000000; color: white;">Black</button><button onclick="insertText(`Deep Charcoal`)" style="background-color: #3d3d3d; color: white;">Deep Charcoal</button><button onclick="insertText(`Light Gray`)" style="background-color: #cecece; color: black;">Light Gray</button><button onclick="insertText(`Gray`)" style="background-color: #a3a2a3; color: black;">Gray</button><button onclick="insertText(`Dark Gray`)" style="background-color: #878582; color: white;">Dark Gray</button><button onclick="insertText(`Silver`)" style="background-color: #b0cacc; color: black;">Silver</button><button onclick="insertText(`White`)" style="background-color: #ffffff; color: black;">White</button><button onclick="insertText(`Off White`)" style="background-color: #fffff5; color: black;">Off White</button><button onclick="insertText(`Ivory`)" style="background-color: #fff9d9; color: black;">Ivory</button><button onclick="insertText(`Mocha`)" style="background-color: #7a6140; color: white;">Mocha</button><button onclick="insertText(`Light Orange`)" style="background-color: #f47d3b; color: white;">Light Orange</button><button onclick="insertText(`Vivid Pink`)" style="background-color: #f43b87; color: white;">Vivid Pink</button><button onclick="insertText(`Dark Wine Red`)" style="background-color: #561313; color: white;">Dark Wine Red</button><button onclick="insertText(`Gold`)" style="background-color: #d39d05; color: white;">Gold</button><button onclick="insertText(`Turquoise Blue`)" style="background-color: #00a3af; color: white;">Turquoise Blue</button><button onclick="insertText(`Blue Green`)" style="background-color: #055a5e; color: white;">Blue Green</button><button onclick="insertText(`Emerald Green`)" style="background-color: #00a29a; color: white;">Emerald Green</button><button onclick="insertText(`Mint green`)" style="background-color: #95f9df; color: black;">Mint green</button><button onclick="insertText(`Green`)" style="background-color: #007548; color: white;">Green</button><button onclick="insertText(`Pink`)" style="background-color: #ea98c5; color: black;">Pink</button><button onclick="insertText(`Light Pink`)" style="background-color: #f4cee1; color: black;">Light Pink</button><button onclick="insertText(`Light Red`)" style="background-color: #db1a00; color: white;">Light Red</button><button onclick="insertText(`Olive`)" style="background-color: #b0bb2a; color: black;">Olive</button><button onclick="insertText(`Cobalt Blue`)" style="background-color: #003e99; color: white;">Cobalt Blue</button><button onclick="insertText('ETurquoise Blue')" style="background-color: #0874b7; color: white;">ETurquoise Blue</button><button onclick="insertText(`Light Cobalt Blue`)" style="background-color: #0a5cbf; color: white;">Light Cobalt Blue</button><button onclick="insertText(`Gray Blue`)" style="background-color: #49607c; color: white;">Gray Blue</button><button onclick="insertText(`Sky Blue`)" style="background-color: #74b4e3; color: black;">Sky Blue</button><button onclick="insertText('EDeep Sky Blue')" style="background-color: #157fba; color: white;">EDeep Sky Blue</button><button onclick="insertText(`Deep Sky Blue`)" style="background-color: #3280ce; color: white;">Deep Sky Blue</button><button onclick="insertText('EPurple')" style="background-color: #7c63ad; color: white;">EPurple</button><button onclick="insertText(`Purple`)" style="background-color: #726aba; color: white;">Purple</button><button onclick="insertText(`Dark Purple`)" style="background-color: #51135e; color: white;">Dark Purple</button><button onclick="insertText(`Coffee`)" style="background-color: #843f07; color: white;">Coffee</button><button onclick="insertText(`Brown`)" style="background-color: #281200; color: white;">Brown</button><button onclick="insertText(`Champagne Gold`)" style="background-color: #d8bc84; color: black;">Champagne Gold</button><button onclick="insertText(`Beige`)" style="background-color: #f7cf9f; color: black;">Beige</button><button onclick="insertText(`Light Sky Blue`)" style="background-color: #c0ecfc; color: black;">Light Sky Blue</button><button onclick="insertText(`Yellow Green`)" style="background-color: #60aa00; color: white;">Yellow Green</button><button onclick="insertText(`Moss Green`)" style="background-color: #043927; color: white;">Moss Green</button><button onclick="insertText(`Dark Green`)" style="background-color: #064b33; color: white;">Dark Green</button><button onclick="insertText(`Orange`)" style="background-color: #ff5c00; color: white;">Orange</button><button onclick="insertText(`Dark Orange`)" style="background-color: #ff4200; color: white;">Dark Orange</button><button onclick="insertText(`Dark Red`)" style="background-color: #9b0808; color: white;">Dark Red</button><button onclick="insertText(`Red`)" style="background-color: #b20000; color: white;">Red</button><button onclick="insertText('EWine Red')" style="background-color: #722020; color: white;">EWine Red</button><button onclick="insertText(`Wine Red`)" style="background-color: #662020; color: white;">Wine Red</button><button onclick="insertText(`Dark navy`)" style="background-color: #0f1b2b; color: white;">Dark navy</button><button onclick="insertText(`Light Navy`)" style="background-color: #041938; color: white;">Light Navy</button><button onclick="insertText(`Navy`)" style="background-color: #121e30; color: white;">Navy</button><button onclick="insertText(`Navy blue`)" style="background-color: #005475; color: white;">Navy blue</button><button onclick="insertText(`Royal Blue`)" style="background-color: #022589; color: white;">Royal Blue</button><button onclick="insertText(`Lemon Yellow`)" style="background-color: #fff000; color: black;">Lemon Yellow</button><button onclick="insertText(`Yellow`)" style="background-color: #ffb31a; color: black;">Yellow</button><button onclick="insertText(`Light Pink`)" style="background-color: #f4cee1; color: black;">Light Pink</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Front Part👕</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`Top`)">Top</button><button class="btn" onclick="insertText(`Chest Logo`)">Chest Logo</button><button class="btn" onclick="insertText(`Left Chest`)">Left Chest</button><button class="btn" onclick="insertText(`Right Chest`)">Right Chest</button><button class="btn" onclick="insertText(`Chest Logo`)">Chest Logo</button><button class="btn" onclick="insertText(`Chest Emblem`)">Chest Emblem</button><button class="btn" onclick="insertText(`Chest Number`)">Chest Number</button><button class="btn" onclick="insertText(`Arm hole`)">Arm hole</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Back Part👕</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`Back`)">Back</button><button class="btn" onclick="insertText(`Back Number`)">Back Number</button><button class="btn" onclick="insertText(`Back Number`)">Back Number</button><button class="btn" onclick="insertText(`Initials`)">Initials</button><button class="btn" onclick="insertText(`initial erea logo`)">initial erea logo</button><button class="btn" onclick="insertText(`Back Logo`)">Back Logo</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Pants part👖</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`Pants`)">Pants</button><button class="btn" onclick="insertText(`Waist banding`)">Waist banding</button><button class="btn" onclick="insertText(`pants number`)">pants number</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Cutting✂️</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`shoulder cutting`)">shoulder cutting</button><button class="btn" onclick="insertText(`side cutting`)">side cutting</button><button class="btn" onclick="insertText(`cutting`)">cutting</button><button class="btn" onclick="insertText(`Arm hole`)">Arm hole</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Taping👕</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`sleeve taping`)">sleeve taping</button><button class="btn" onclick="insertText(`hem taping`)">hem taping</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Base color, Effect, Pattern✨</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`base color`)">base color</button><button class="btn" onclick="insertText(`Gradiants`)">Gradiants</button><button class="btn" onclick="insertText(`Pattern`)">Pattern</button><button class="btn" onclick="insertText(`military`)">military</button><button class="btn" onclick="insertText(`digital military`)">digital military</button><button class="btn" onclick="insertText(`triangle pattern`)">triangle pattern</button><button class="btn" onclick="insertText(`diamond pattern`)">diamond pattern</button><button class="btn" onclick="insertText(`galaxy pattern`)">galaxy pattern</button><button class="btn" onclick="insertText(`opacity`)">opacity</button><button class="btn" onclick="insertText(`tones`)">tones</button><button class="btn" onclick="insertText('Stripe')">Stripe</button><button class="btn" onclick="insertText('ink pattern')">ink pattern</button></div>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Baseball part⚾</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px"><button class="btn" onclick="insertText(`bsaeball neck`)">bsaeball neck</button><button class="btn" onclick="insertText(`captain mark`)">captain mark</button><button class="btn" onclick="insertText(`sleeve taping`)">sleeve taping</button><button onclick="insertText('Round')" style="background-color: #90ee90; margin: 5px;">Round</button><button onclick="insertText('V neck')" style="background-color: #90ee90; margin: 5px;">V neck</button><h3 onclick="toggleSection(this)" style="cursor: pointer; user-select: none; margin-top:15px;">▶ Baseball logo basic size</h3><div class="section-content" style="display: none; background-color: #ffffff; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top:5px;"><table style="width:100%; border-collapse: collapse; text-align:center; font-weight:normal;"><tr><th colspan="2" style="border:1px solid #ccc; padding:8px; background:#ffe6f0; font-weight:bold;">Top</th></tr><tr><td style="border:1px solid #ccc; padding:8px;">Chest logo</td><td style="border:1px solid #ccc; padding:8px;">W 36cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Chest Number</td><td style="border:1px solid #ccc; padding:8px;">H 7cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Emblem</td><td style="border:1px solid #ccc; padding:8px;">H 8cm / W 8cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Initial</td><td style="border:1px solid #ccc; padding:8px;">H 7cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Back Number (insert initial)</td><td style="border:1px solid #ccc; padding:8px;">H 18cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Back Number (no initial)</td><td style="border:1px solid #ccc; padding:8px;">H 20cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Sleeve number</td><td style="border:1px solid #ccc; padding:8px;">H 6cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Sleeve logo (Width long)</td><td style="border:1px solid #ccc; padding:8px;">W 11cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Sleeve logo (Height long)</td><td style="border:1px solid #ccc; padding:8px;">H 10cm (Maximum also 10cm)</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Sleeve Logo (two letters in Chinese characters)</td><td style="border:1px solid #ccc; padding:8px;">W 8cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Sleeve initial</td><td style="border:1px solid #ccc; padding:8px;">H 2.5~3cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Captain Mark (Chest)</td><td style="border:1px solid #ccc; padding:8px;">H 5cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Captain Mark (Sleeve)</td><td style="border:1px solid #ccc; padding:8px;">H 6cm</td></tr></table></div></div><h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Basketball part🏀</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px;"><h3 onclick="toggleSection(this)" style="cursor: pointer; user-select: none; margin-top:15px;">▶ Basketball logo basic size</h3><div class="section-content" style="display: none; background-color: #ffffff; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top:5px;"><table style="width:100%; border-collapse: collapse; text-align:center; font-weight:normal;"><tr><th colspan="2" style="border:1px solid #ccc; padding:8px; background:#ffe6f0; font-weight:bold;">Top</th><th colspan="2" style="border:1px solid #ccc; padding:8px; background:#e6f0ff; font-weight:bold;">Pants</th></tr><tr><td style="border:1px solid #ccc; padding:8px;">Chest logo</td><td style="border:1px solid #ccc; padding:8px;">W 30cm</td><td style="border:1px solid #ccc; padding:8px;">Pants Number</td><td style="border:1px solid #ccc; padding:8px;">H 10cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Chest Number</td><td style="border:1px solid #ccc; padding:8px;">H 12cm</td><td style="border:1px solid #ccc; padding:8px;">Emblem</td><td style="border:1px solid #ccc; padding:8px;">H 8cm / W 8cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Emblem</td><td style="border:1px solid #ccc; padding:8px;">H 8cm / W 8cm</td><td style="border:1px solid #ccc; padding:8px;"></td><td style="border:1px solid #ccc; padding:8px;"></td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Initial</td><td style="border:1px solid #ccc; padding:8px;">H 6cm</td><td style="border:1px solid #ccc; padding:8px;"></td><td style="border:1px solid #ccc; padding:8px;"></td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Back Number</td><td style="border:1px solid #ccc; padding:8px;">H 22cm</td><td style="border:1px solid #ccc; padding:8px;"></td><td style="border:1px solid #ccc; padding:8px;"></td></tr></table></div></div>
+<script>
+    function toggleSection(header) {
+      const content = header.nextElementSibling;
+      if (content.style.display === "none") {
+        content.style.display = "block";
+        header.textContent = header.textContent.replace("▶", "▼");
+      } else {
+        content.style.display = "none";
+        header.textContent = header.textContent.replace("▼", "▶");
+      }
+    }
+
+    function toggleSection(header) {
+      const content = header.nextElementSibling;
+      if (content.style.display === "none") {
+        content.style.display = "block";
+      } else {
+        content.style.display = "none";
+      }
+    }
+
+    // 탭 전환 함수
+    function openTab(tabName) {
+      // 모든 탭 콘텐츠 숨기기
+      const tabContents = document.getElementsByClassName('tab-content');
+      for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].classList.remove('active');
+      }
+      
+      // 모든 탭 버튼 비활성화
+      const tabButtons = document.getElementsByClassName('tab-button');
+      for (let i = 0; i < tabButtons.length; i++) {
+        tabButtons[i].classList.remove('active');
+      }
+      
+      // 선택된 탭 활성화
+      document.getElementById(tabName).classList.add('active');
+      event.target.classList.add('active');
+      
+      // Translation System 탭이 활성화되면 데이터 로드
+      if (tabName === 'translation-system') {
+        loadTranslationData();
+      }
+    }
+    
+    // 번역 시스템 데이터 로드
+    function loadTranslationData() {
+      loadTranslationDictionary();
+      loadTranslationPrompts();
+      loadTranslationFunctions();
+    }
+    
+    // 고정 번역 딕셔너리 로드
+    function loadTranslationDictionary() {
+      const dictElement = document.getElementById('translation-dict');
+      const translations = getTranslationDictionary(); // 기존 함수 사용
+      
+      let dictText = "// 고정 번역 딕셔너리 (한국어 → 영어)\n";
+      dictText += "const fixedTranslations = {\n";
+      
+      for (const [kor, eng] of Object.entries(translations)) {
+        dictText += `  "${kor}": "${eng}",\n`;
+      }
+      
+      dictText += "};\n\n";
+      
+      // 역번역 딕셔너리도 표시
+      const reverseTranslations = getReverseTranslations();
+      dictText += "// 역번역 딕셔너리 (영어 → 한국어)\n";
+      dictText += "const reverseTranslations = {\n";
+      
+      // 일부 주요 항목만 표시 (전체는 너무 많음)
+      const sampleReverse = Object.entries(reverseTranslations)
+        .filter(([eng, kor]) => !eng.includes(' ') && eng.length < 20) // 단일 단어이고 짧은 것만
+        .slice(0, 50); // 처음 50개만
+      
+      for (const [eng, kor] of sampleReverse) {
+        dictText += `  "${eng}": "${kor}",\n`;
+      }
+      
+      dictText += "  // ... (더 많은 항목들)\n";
+      dictText += "};";
+      
+      dictElement.textContent = dictText;
+    }
+    
+    // 번역 프롬프트 로드
+    function loadTranslationPrompts() {
+      const promptsElement = document.getElementById('translation-prompts');
+      const prompts = `// 한국어/일본어 → 영어 번역 프롬프트
+prompt = \`Translate the following Korean/Japanese text to natural English:
+
+"\${cleanedText}"
+
+Instructions:
+- Translate to natural, fluent English
+- CRITICAL: Maintain proper spacing between words and phrases
+- Add spaces between Korean and English words when they appear together
+- Add spaces between numbers and words (e.g., "10mm" not "10mm")
+- Keep technical terms and proper nouns as appropriate
+- Preserve the original meaning and context
+- Use proper English grammar and punctuation
+- If there are English words already present, keep them as is
+- IMPORTANT: Preserve all special symbols and formatting exactly as they appear
+- Do not translate or change: arrows (>, >>, -->, ->, →), mathematical symbols (+, -, *, /, =), punctuation marks, numbers, or any non-text elements
+- These symbols often indicate technical specifications, measurements, or formatting instructions
+- Pay special attention to color/material change indicators like "A>B" or "A>>B"
+- CRITICAL: Preserve all measurement units exactly as they appear (cm, mm, m, km, kg, g, ml, l, inch, ft, yd, px, pt, em, rem, vw, vh, %, °C, °F, etc.)
+- CRITICAL: Do not translate or change measurement patterns like "5cmx27cm", "10mm/5mm", "100px+50px", "20kg-5kg"
+- CRITICAL: Keep all numbers with their units intact (e.g., "5cm" should remain "5cm", not "5 cm" or "5")
+- IMPORTANT: When you see "한글" or "한국어", translate it as "Korean" (not "Hangul")
+- IMPORTANT: When you see language names in Korean, translate them to their English names (e.g., "중국어" → "Chinese", "일본어" → "Japanese")
+- IMPORTANT: Do not use romanized versions of Korean words (e.g., "한글" should be "Korean", not "Hangul")
+- Return ONLY the translated text, no explanations
+
+Translation:\`;`;
+      
+      promptsElement.textContent = prompts;
+    }
+    
+    // 번역 함수 로드
+    function loadTranslationFunctions() {
+      const functionsElement = document.getElementById('translation-functions');
+      const functions = `// 번역 방향 결정 함수
+function determineTranslationDirection(text) {
+  // 한글, 일본어, 영어 문자 수 계산
+  const koreanCount = (text.match(/[가-힣]/g) || []).length;
+  const japaneseCount = (text.match(/[あ-んア-ン]/g) || []).length;
+  const englishCount = (text.match(/[a-zA-Z]/g) || []).length;
+  
+  // 고정 번역 딕셔너리에 있는 단어가 포함되어 있는지 확인
+  const hasFixedTranslation = Object.keys(fixedTranslations).some(kor => 
+    text.includes(kor)
+  );
+  
+  // 특수문자나 기호가 포함된 경우 (>>, ->, →, /, 등)
+  const hasSpecialChars = /[>→\/\\-\\+\\*]/.test(text);
+  
+  // 지능적 판단 로직
+  if (hasFixedTranslation) {
+    return "English";
+  }
+  
+  if (hasSpecialChars && (koreanCount > 0 || japaneseCount > 0)) {
+    return "English";
+  }
+  
+  if (japaneseCount > 0) {
+    return "English";
+  }
+  
+  if ((koreanCount + japaneseCount) > englishCount) {
+    return "English";
+  } else if (englishCount > (koreanCount + japaneseCount)) {
+    return "Korean";
+  } else {
+    return (koreanCount > 0 || japaneseCount > 0) ? "English" : "Korean";
+  }
+}
+
+// 번역 전 텍스트 정리 함수
+function cleanTextForTranslation(text) {
+  // 단위 패턴을 먼저 보존
+  text = preserveUnits(text);
+  
+  // 특수 기호 안의 내용을 임시로 보존
+  const preservedContent = [];
+  let preservedIndex = 0;
+  
+  // (()) 안의 내용을 임시로 저장
+  let cleanedText = text.replace(/\\(\\(([^()]*)\\)\\)/g, (match, innerContent) => {
+    preservedContent.push(innerContent);
+    return \`__PRESERVED_\${preservedIndex++}__\`;
+  });
+  
+  // 특수문자 처리 개선
+  cleanedText = cleanedText
+    .replace(/-->|->|→/g, ' >> ')
+    .replace(/[^\\w\\s가-힣あ-んア-ン_><=+\\-*/%@#$&|^~?!.,;:"'()\\[\\]{}★☆彡（）：＞＜？。【】●]/g, ' ')
+    .replace(/\\s+/g, ' ')
+    .trim();
+  
+  // 보존된 내용을 원래대로 복원 (간단한 버전)
+  cleanedText = cleanedText.replace(/__PRESERVED_\\d+__/g, '');
+  
+  return cleanedText;
+}
+
+// 단위 패턴 보존 함수
+function preserveUnits(text) {
+  if (!text) return text;
+  
+  const unitPatterns = [
+    /\\d+\\.?\\d*\\s*(cm|mm|m|km|inch|ft|yd|px|pt|em|rem|vw|vh)/gi,
+    /\\d+\\.?\\d*\\s*(kg|g|lb|oz)/gi,
+    /\\d+\\.?\\d*\\s*(ml|l|gal|qt|pt)/gi,
+    /\\d+\\.?\\d*\\s*(°C|°F|℃|℉)/gi,
+    /\\d+\\.?\\d*\\s*%/gi,
+    /\\d+\\.?\\d*\\s*°/gi
+  ];
+  
+  let processed = text;
+  const preservedUnits = [];
+  let unitIndex = 0;
+  
+  unitPatterns.forEach(pattern => {
+    processed = processed.replace(pattern, (match) => {
+      const placeholder = \`__UNIT_\${unitIndex}__\`;
+      preservedUnits[unitIndex] = match;
+      unitIndex++;
+      return placeholder;
+    });
+  });
+  
+  preservedUnits.forEach((unit, index) => {
+    processed = processed.replace(\`__UNIT_\${index}__\`, unit);
+  });
+  
+  return processed;
+}`;
+      
+      functionsElement.textContent = functions;
+    }
+    
+    // 실시간 번역 관련 변수들
+    let currentDirection = 'ko-en'; // 기본값: 한국어 → 영어
+    let translationTimeout = null;
+    
+    // 번역 방향 설정
+    function setDirection(direction) {
+      currentDirection = direction;
+      
+      // 버튼 상태 업데이트
+      document.getElementById('ko-en-btn').classList.remove('active');
+      document.getElementById('en-ko-btn').classList.remove('active');
+      document.getElementById(direction + '-btn').classList.add('active');
+      
+      // 입력 필드 플레이스홀더 업데이트
+      const input = document.getElementById('translation-input');
+      const output = document.getElementById('translation-output');
+      
+      if (direction === 'ko-en') {
+        input.placeholder = '한국어 텍스트를 입력하세요...';
+        output.placeholder = '영어 번역 결과가 여기에 표시됩니다...';
+      } else {
+        input.placeholder = '영어 텍스트를 입력하세요...';
+        output.placeholder = '한국어 번역 결과가 여기에 표시됩니다...';
+      }
+      
+      // 현재 입력된 텍스트가 있으면 번역 실행
+      if (input.value.trim()) {
+        translateText();
+      }
+    }
+    
+    // 실시간 번역 실행
+    function translateText() {
+      const input = document.getElementById('translation-input');
+      const output = document.getElementById('translation-output');
+      const status = document.getElementById('translation-status');
+      
+      const text = input.value.trim();
+      
+      if (!text) {
+        output.value = '';
+        status.textContent = '번역할 텍스트를 입력하세요';
+        status.className = 'translation-status';
+        return;
+      }
+      
+      // 이전 타이머 취소
+      if (translationTimeout) {
+        clearTimeout(translationTimeout);
+      }
+      
+      // 번역 중 상태 표시
+      status.textContent = '번역 중...';
+      status.className = 'translation-status translating';
+      
+      // 500ms 후에 번역 실행 (타이핑 중에는 번역하지 않음)
+      translationTimeout = setTimeout(async () => {
+        await performTranslation(text, currentDirection);
+      }, 500);
+    }
+    
+    // 실제 번역 수행
+    async function performTranslation(text, direction) {
+      const output = document.getElementById('translation-output');
+      const status = document.getElementById('translation-status');
+      
+      try {
+        let result = '';
+        
+        if (direction === 'ko-en') {
+          // 한국어 → 영어 번역
+          result = await translateKoreanToEnglish(text);
+        } else {
+          // 영어 → 한국어 번역
+          result = await translateEnglishToKorean(text);
+        }
+        
+        output.value = result;
+        status.textContent = '번역 완료';
+        status.className = 'translation-status success';
+        
+      } catch (error) {
+        output.value = '번역 중 오류가 발생했습니다.';
+        status.textContent = '번역 오류: ' + error.message;
+        status.className = 'translation-status error';
+      }
+    }
+    
+    // 한국어 → 영어 번역 (LLM 우선 + 딕셔너리 후처리)
+    async function translateKoreanToEnglish(text) {
+      // 줄바꿈으로 분리된 텍스트 처리
+      const lines = text.split('\n');
+      const translatedLines = [];
+      
+      for (const line of lines) {
+        if (line.trim() === '') {
+          // 빈 줄은 그대로 보존
+          translatedLines.push('');
+          continue;
+        }
+        
+        // 1. LLM 번역
+        let translatedLine;
+        try {
+          console.log('LLM 번역 시작:', line);
+          translatedLine = await callGeminiAPI(line, 'English');
+          console.log('LLM 번역 결과:', translatedLine);
+        } catch (error) {
+          // API 호출 실패시 시뮬레이션 사용
+          console.warn('Gemini API 호출 실패, 시뮬레이션 사용:', error.message);
+          translatedLine = simulateLLMTranslation(line, 'English');
+        }
+        
+        // 2. 딕셔너리 후처리 (정확한 매칭만)
+        const translations = getTranslationDictionary();
+        for (const [kor, eng] of Object.entries(translations)) {
+          translatedLine = translatedLine.replace(new RegExp(kor, 'g'), eng);
+        }
+        
+        translatedLines.push(translatedLine);
+      }
+      
+      return translatedLines.join('\n');
+    }
+    
+    // 영어 → 한국어 번역 (LLM 우선 + 딕셔너리 후처리)
+    async function translateEnglishToKorean(text) {
+      // 줄바꿈으로 분리된 텍스트 처리
+      const lines = text.split('\n');
+      const translatedLines = [];
+      
+      for (const line of lines) {
+        if (line.trim() === '') {
+          // 빈 줄은 그대로 보존
+          translatedLines.push('');
+          continue;
+        }
+        
+        // 1. LLM 번역
+        let translatedLine;
+        try {
+          console.log('LLM 번역 시작:', line);
+          translatedLine = await callGeminiAPI(line, 'Korean');
+          console.log('LLM 번역 결과:', translatedLine);
+        } catch (error) {
+          console.warn('Gemini API 호출 실패:', error.message);
+          translatedLine = line; // API 실패시 원본 반환
+        }
+        
+        // 2. 딕셔너리 후처리 (정확한 매칭만)
+        const reverseTranslations = getReverseTranslations();
+        for (const [eng, kor] of Object.entries(reverseTranslations)) {
+          const regex = new RegExp(`\\b${eng.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+          translatedLine = translatedLine.replace(regex, kor);
+        }
+        
+        translatedLines.push(translatedLine);
+      }
+      
+      return translatedLines.join('\n');
+    }
+    
+    // 고정 번역 딕셔너리에서 정확한 매치 찾기
+    function getFixedTranslation(text) {
+      const translations = getTranslationDictionary();
+      return translations[text.trim()] || null;
+    }
+    
+    // 고정 번역 딕셔너리 부분 적용
+    function applyFixedTranslations(text) {
+      const translations = getTranslationDictionary();
+      let processedText = text;
+      let hasTranslation = false;
+      
+      // 가장 긴 매치부터 찾기 (우선순위 보장)
+      const sortedTranslations = Object.entries(translations)
+        .sort((a, b) => b[0].length - a[0].length);
+      
+      for (const [kor, eng] of sortedTranslations) {
+        const regex = new RegExp(kor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+        if (regex.test(processedText)) {
+        processedText = processedText.replace(regex, eng);
+          hasTranslation = true;
+          console.log(`고정 딕셔너리 매칭: "${kor}" → "${eng}"`);
+        }
+      }
+      
+      return { processedText, hasTranslation };
+    }
+    
+    // 단위 패턴 보존
+    function preserveUnits(text) {
+      if (!text) return text;
+      
+      const unitPatterns = [
+        /\d+\.?\d*\s*(cm|mm|m|km|inch|ft|yd|px|pt|em|rem|vw|vh)/gi,
+        /\d+\.?\d*\s*(kg|g|lb|oz)/gi,
+        /\d+\.?\d*\s*(ml|l|gal|qt|pt)/gi,
+        /\d+\.?\d*\s*(°C|°F|℃|℉)/gi,
+        /\d+\.?\d*\s*%/gi,
+        /\d+\.?\d*\s*°/gi
+      ];
+      
+      let processed = text;
+      const preservedUnits = [];
+      let unitIndex = 0;
+      
+      unitPatterns.forEach(pattern => {
+        processed = processed.replace(pattern, (match) => {
+          const placeholder = `__UNIT_${unitIndex}__`;
+          preservedUnits[unitIndex] = match;
+          unitIndex++;
+          return placeholder;
+        });
+      });
+      
+      preservedUnits.forEach((unit, index) => {
+        processed = processed.replace(`__UNIT_${index}__`, unit);
+      });
+      
+      return processed;
+    }
+    
+    // 번역 방향 결정
+    function determineTranslationDirection(text) {
+      const koreanCount = (text.match(/[가-힣]/g) || []).length;
+      const japaneseCount = (text.match(/[あ-んア-ン]/g) || []).length;
+      const englishCount = (text.match(/[a-zA-Z]/g) || []).length;
+      
+      const translations = getTranslationDictionary();
+      const hasFixedTranslation = Object.keys(translations).some(kor => 
+        text.includes(kor)
+      );
+      
+      const hasSpecialChars = /[>→\/\-\+\*]/.test(text);
+      
+      if (hasFixedTranslation) {
+        return "English";
+      }
+      
+      if (hasSpecialChars && (koreanCount > 0 || japaneseCount > 0)) {
+        return "English";
+      }
+      
+      if (japaneseCount > 0) {
+        return "English";
+      }
+      
+      if ((koreanCount + japaneseCount) > englishCount) {
+        return "English";
+      } else if (englishCount > (koreanCount + japaneseCount)) {
+        return "Korean";
+      } else {
+        return (koreanCount > 0 || japaneseCount > 0) ? "English" : "Korean";
+      }
+    }
+    
+    // LLM 번역 시뮬레이션 (실제로는 Gemini API 호출)
+    async function simulateLLMTranslation(text, targetLang) {
+      // 실제 Gemini API 호출 시도
+      try {
+        return await callGeminiAPI(text, targetLang);
+      } catch (error) {
+        console.warn('Gemini API 호출 실패, 기본 번역 사용:', error.message);
+        
+        // 기본 번역 규칙 적용
+        let translated = text;
+        
+        // 고정 번역 딕셔너리 적용
+        if (targetLang === 'English') {
+          const translations = getTranslationDictionary();
+          for (const [kor, eng] of Object.entries(translations)) {
+            const regex = new RegExp(kor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+            translated = translated.replace(regex, eng);
+          }
+        }
+        
+        // 띄어쓰기 보정
+        translated = translated
+          .replace(/([가-힣])([A-Za-z])/g, '$1 $2')
+          .replace(/([A-Za-z])([가-힣])/g, '$1 $2')
+          .replace(/([가-힣])(\d)/g, '$1 $2')
+          .replace(/(\d)([가-힣])/g, '$1 $2')
+          .replace(/\s+/g, ' ')
+          .trim();
+        
+        return translated;
+      }
+    }
+    
+    // 실제 Gemini API 호출 함수 (API 키가 있을 때 사용)
+    async function callGeminiAPI(text, targetLang) {
+      const GEMINI_API_KEY = 'AIzaSyCe7HoWjMzg9hgXkk2IIAzQ7nPCsD_sZjQ';
+      
+      if (!GEMINI_API_KEY) {
+        throw new Error('Gemini API 키가 설정되지 않았습니다.');
+      }
+      
+      const prompt = targetLang === 'English' ? 
+        `Translate the following Korean/Japanese text to natural English:
+
+"${text}"
+
+Instructions:
+- Translate to natural, fluent English
+- CRITICAL: Maintain proper spacing between words and phrases
+- Add spaces between Korean and English words when they appear together
+- Add spaces between numbers and words (e.g., "10mm" not "10mm")
+- Keep technical terms and proper nouns as appropriate
+- Preserve the original meaning and context
+- Use proper English grammar and punctuation
+- If there are English words already present, keep them as is
+- IMPORTANT: Preserve all special symbols and formatting exactly as they appear
+- Do not translate or change: arrows (>, >>, -->, ->, →), mathematical symbols (+, -, *, /, =), punctuation marks, numbers, or any non-text elements
+- These symbols often indicate technical specifications, measurements, or formatting instructions
+- Pay special attention to color/material change indicators like "A>B" or "A>>B"
+- CRITICAL: Preserve all measurement units exactly as they appear (cm, mm, m, km, kg, g, ml, l, inch, ft, yd, px, pt, em, rem, vw, vh, %, °C, °F, etc.)
+- CRITICAL: Do not translate or change measurement patterns like "5cmx27cm", "10mm/5mm", "100px+50px", "20kg-5kg"
+- CRITICAL: Keep all numbers with their units intact (e.g., "5cm" should remain "5cm", not "5 cm" or "5")
+- IMPORTANT: When you see "한글" or "한국어", translate it as "Korean" (not "Hangul")
+- IMPORTANT: When you see language names in Korean, translate them to their English names (e.g., "중국어" → "Chinese", "일본어" → "Japanese")
+- IMPORTANT: Do not use romanized versions of Korean words (e.g., "한글" should be "Korean", not "Hangul")
+- Return ONLY the translated text, no explanations
+
+Translation:` :
+        `Translate the following English text to natural Korean:
+
+"${text}"
+
+Instructions:
+- Translate to natural, fluent Korean
+- Maintain proper spacing between words
+- Keep technical terms and proper nouns as appropriate
+- Preserve the original meaning and context
+- Use proper Korean grammar and punctuation
+- If there are Korean words already present, keep them as is
+- IMPORTANT: Preserve all special symbols and formatting exactly as they appear
+- Do not translate or change: arrows (>, >>, -->, ->, →), mathematical symbols (+, -, *, /, =), punctuation marks, numbers, or any non-text elements
+- These symbols often indicate technical specifications, measurements, or formatting instructions
+- Pay special attention to color/material change indicators like "A>B" or "A>>B"
+- Return ONLY the translated text, no explanations
+
+Translation:`;
+      
+      try {
+        console.log('Gemini API 호출 시작:', { text, targetLang });
+        
+        // CORS 우회를 위한 프록시 서버 사용 (여러 옵션 시도)
+        let response;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+        
+        try {
+          // 먼저 직접 호출 시도
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: prompt
+                }]
+              }]
+            })
+          });
+        } catch (corsError) {
+          console.log('CORS 오류 발생, 프록시 서버 사용:', corsError);
+          // CORS 오류시 프록시 서버 사용
+          response = await fetch(`https://cors-anywhere.herokuapp.com/${apiUrl}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: prompt
+                }]
+              }]
+            })
+          });
+        }
+        
+        console.log('API 응답 상태:', response.status, response.statusText);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('API 응답 오류:', errorText);
+          throw new Error(`HTTP 오류: ${response.status} ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        console.log('API 응답 데이터:', data);
+        
+        if (data.error) {
+          throw new Error(`API 오류: ${data.error.message}`);
+        }
+        
+        if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+          const result = data.candidates[0].content.parts[0].text.trim();
+          console.log('번역 결과:', result);
+          return result;
+        } else {
+          console.error('API 응답 형식 오류:', data);
+          throw new Error('API 응답 형식이 올바르지 않습니다.');
+        }
+        
+      } catch (error) {
+        console.error('Gemini API 호출 오류:', error);
+        throw error;
+      }
+    }
+    
+    // 번역 딕셔너리 가져오기 (index.js와 동일하게 업데이트)
+    function getTranslationDictionary() {
+      return {
+        // 색상 관련
+        "연챠콜": "Light Charcoal",
+        "챠콜": "Charcoal",
+        "검정": "Black",
+        "딥챠콜": "Deep Charcoal",
+        "연회색": "Light Gray",
+        "회색": "Gray",
+        "진회색": "Dark Gray",
+        "은색": "Silver",
+        "백색": "White",
+        "오프화이트": "Off White",
+        "아이보리": "Ivory",
+        "모카": "Mocha",
+        "라이트 오렌지": "Light Orange",
+        "진핑크": "Vivid Pink",
+        "진자주": "Dark Wine Red",
+        "골드": "Gold",
+        "물색": "Turquoise Blue",
+        "청록": "Blue Green",
+        "비취": "Emerald Green",
+        "옥색": "Mint green",
+        "초록": "Green",
+        "핑크": "Pink",
+        "라이트 핑크": "Light Pink",
+        "연다홍": "Light Red",
+        "올리브": "Olive",
+        "코발트": "Cobalt Blue",
+        "E물색": "E-Turquoise Blue",
+        "연코발트": "Light Cobalt Blue",
+        "공군": "Gray Blue",
+        "중소라": "Sky Blue",
+        "E진소라": "E-Deep Sky Blue",
+        "진소라": "Deep Sky Blue",
+        "P-블루": "P-Blue",
+        "보라": "Purple",
+        "E보라": "E-Purple",
+        "가지": "Dark Purple",
+        "커피": "Coffee",
+        "밤색": "Brown",
+        "NC골드": "Champagne Gold",
+        "베이지": "Beige",
+        "연소라": "Light Sky Blue",
+        "연두": "Yellow Green",
+        "진수박": "Moss Green",
+        "수박": "Dark Green",
+        "오렌지": "Orange",
+        "진오렌지": "Dark Orange",
+        "진다홍": "Dark Red",
+        "다홍": "Red",
+        "E자주": "E-Wine Red",
+        "자주": "Wine Red",
+        "진곤색": "Dark navy",
+        "연곤색": "Royal Blue",
+        "곤색": "Navy",
+        "북청": "Navy blue",
+        "로얄": "Royal Blue",
+        "개나리": "Lemon Yellow",
+        "노랑": "Yellow",
+        "가슴로고": "Chest Logo",
+        "왼가슴": "Left Chest",
+        "오른가슴": "Right Chest",
+        "등판": "Back",
+        "배번": "Number",
+        "등배번": "Back Number",
+        "등번호": "Back Number",
+        "이니셜": "Initials",
+        "소매": "Sleeve",
+        "목": "Neck",
+        "카라": "Collar",
+        "시보리": "Rib/Cuff",
+        "우소매": "Right Sleeve",
+        "좌소매": "Left Sleeve",
+        "우소매로고": "Right Sleeve Logo",
+        "좌소매로고": "Left Sleeve Logo",
+        "등판로고": "Back Logo",
+        "밑단": "Hem",
+        "주머니": "Pocket",
+        "후드": "Hood",
+        "어깨": "Shoulder",
+        "전면": "Front",
+        "후면": "Back",
+        "라벨": "Label",
+        "자수": "Embroidery",
+        "나염": "Printing",
+        "패치": "Patch",
+        "그라데이션": "Gradient",
+        "오버핏": "Oversized Fit",
+        "슬림핏": "Slim Fit",
+        "레귤러핏": "Regular Fit",
+        "시안": "Mock-up",
+        "견본": "Sample",
+
+        // 새로 추가된 고정 번역
+        "등 이니셜 위치 로고": "Back Initial Position Logo",
+        "가슴 팀명 동일": "Same chest Logo",
+        "이니셜 없음": "Remove initials",
+        "상의,하의": "Shirt, pants",
+        "상의/하의": "Shirt/pants",
+        "안쪽면": "inner side",
+        "바깥쪽면": "outer side",
+        "앞면": "front side",
+        "뒷면": "back side",
+        "안쪽": "inside",
+        "바깥쪽": "outside",
+
+        // 일본어 고정 번역 (번역하지 않음)
+        "キャップ": "キャップ",
+        "昇華パーカー": "昇華パーカー",
+        "昇華ハーフパンツ": "昇華ハーフパンツ",
+        "昇華ウインドブレーカー": "昇華ウインドブレーカー",
+        "オリジナルソックス": "オリジナルソックス",
+        "アームスリーブ": "アームスリーブ",
+
+        // 주요 색상 추가 (일관성 확보)
+        "빨강": "Red",
+        "빨간색": "Red",
+        "주황": "Orange",
+        "주황색": "Orange",
+        "파랑": "Blue",
+        "파란색": "Blue",
+        "연핑크": "Light Pink",
+        
+        // 언어 관련 고정 번역
+        "한글": "Korean",
+        "한국어": "Korean",
+        "영어": "English",
+        "일본어": "Japanese",
+        "중국어": "Chinese",
+        "독일어": "German",
+        "프랑스어": "French",
+        "스페인어": "Spanish",
+        "이탈리아어": "Italian",
+        "러시아어": "Russian",
+        "포르투갈어": "Portuguese",
+        "아랍어": "Arabic",
+        "태국어": "Thai",
+        "베트남어": "Vietnamese",
+        "인도네시아어": "Indonesian",
+        "말레이시아어": "Malaysian",
+        "필리핀어": "Filipino",
+        "힌디어": "Hindi",
+        "터키어": "Turkish",
+        "네덜란드어": "Dutch",
+        "스웨덴어": "Swedish",
+        "노르웨이어": "Norwegian",
+        "덴마크어": "Danish",
+        "핀란드어": "Finnish",
+        "폴란드어": "Polish",
+        "체코어": "Czech",
+        "헝가리어": "Hungarian",
+        "루마니아어": "Romanian",
+        "불가리아어": "Bulgarian",
+        "그리스어": "Greek",
+        "히브리어": "Hebrew",
+        "페르시아어": "Persian",
+        "우르두어": "Urdu",
+        "벵골어": "Bengali",
+        "타밀어": "Tamil",
+        "텔루구어": "Telugu",
+        "칸나다어": "Kannada",
+        "말라얄람어": "Malayalam",
+        "구자라트어": "Gujarati",
+        "마라티어": "Marathi",
+        "펀자브어": "Punjabi",
+        "오리야어": "Odia",
+        "아삼어": "Assamese",
+        "카슈미르어": "Kashmiri",
+        "네팔어": "Nepali",
+        "스리랑카어": "Sinhala",
+        "미얀마어": "Burmese",
+        "캄보디아어": "Khmer",
+        "라오스어": "Lao",
+        "몽골어": "Mongolian",
+        "티베트어": "Tibetan",
+        "우즈베크어": "Uzbek",
+        "카자흐어": "Kazakh",
+        "키르기스어": "Kyrgyz",
+        "타지크어": "Tajik",
+        "투르크멘어": "Turkmen",
+        "아제르바이잔어": "Azerbaijani",
+        "조지아어": "Georgian",
+        "아르메니아어": "Armenian",
+        "알바니아어": "Albanian",
+        "마케도니아어": "Macedonian",
+        "세르비아어": "Serbian",
+        "크로아티아어": "Croatian",
+        "슬로베니아어": "Slovenian",
+        "슬로바키아어": "Slovak",
+        "리투아니아어": "Lithuanian",
+        "라트비아어": "Latvian",
+        "에스토니아어": "Estonian",
+        "아이슬란드어": "Icelandic",
+        "아일랜드어": "Irish",
+        "웨일스어": "Welsh",
+        "스코틀랜드어": "Scottish Gaelic",
+        "브르타뉴어": "Breton",
+        "갈리시아어": "Galician",
+        "카탈루냐어": "Catalan",
+        "바스크어": "Basque",
+        "우이구르어": "Uyghur",
+        "타타르어": "Tatar",
+        "바시키르어": "Bashkir",
+        "추바시어": "Chuvash",
+        "야쿠트어": "Yakut",
+        "부랴트어": "Buryat",
+        "칼미크어": "Kalmyk",
+        "체첸어": "Chechen",
+        "인구시어": "Ingush",
+        "아바르어": "Avar",
+        "다르긴어": "Dargwa",
+        "라크어": "Lak",
+        "레즈긴어": "Lezgin",
+        "타바사란어": "Tabasaran",
+        "아구르어": "Aghul",
+        "루툴어": "Rutul",
+        "차후르어": "Tsakhur",
+        "크리어": "Cree",
+        "이누이트어": "Inuktitut",
+        "오지브웨어": "Ojibwe",
+        "체로키어": "Cherokee",
+        "나바호어": "Navajo",
+        "하와이어": "Hawaiian",
+        "마오리어": "Maori",
+        "사모아어": "Samoan",
+        "통가어": "Tongan",
+        "피지어": "Fijian",
+        "파푸아뉴기니어": "Tok Pisin",
+        "솔로몬제도어": "Pijin",
+        "바누아투어": "Bislama",
+
+        // 신조어/줄임말 추가
+        "굿": "Good",
+        "ㅇㅋ": "OK",
+        "ㄱㅊ": "It's okay",
+        "ㅅㄱ": "Good job",
+        "ㅊㅋ": "Congrats",
+        "ㅠㅠ": "(crying)",
+        "ㅋㅋ": "lol",
+        "ㅎㅎ": "haha",
+        "ㄴㄴ": "No",
+        "ㅇㅇ": "Yes",
+        "ㄷㄷ": "Wow",
+        "ㅁㅊ": "Crazy",
+        "ㅂㅂ": "Bye",
+        "ㅁㄹ": "Not sure",
+        "ㅈㅅ": "Sorry",
+        "ㅊㅊ": "Applause",
+        "ㅇㅈ": "I agree",
+        "ㄷㅊ": "Be quiet",
+        "ㅅㅂ": "Darn",
+        "ㅅㅅ": "Nice",
+
+        // 의류/디자인 관련 추가 번역
+        "상의": "Top",
+        "하의": "Pants",
+        "일반형 반팔": "Normal short",
+        "일반형 긴팔": "Normal long",
+        "라그랑 반팔": "Raglan short",
+        "라그랑 긴팔": "Raglan long",
+        "넥": "Neck",
+        "라운드": "Round",
+        "브이넥": "V Neck",
+        "칼라": "Collar",
+        "기본컬러": "base color",
+        "패턴": "Pattern",
+        "가슴 엠블럼": "Chest Emblem",
+        "가슴배번": "Chest Number",
+        "앞면 로고": "Front Logo",
+        "앞면 하단 로고": "Front under logo",
+        "이니셜 위치 로고": "Initial area logo",
+        "등 배번 밑 로고": "Logo under the back number",
+        "등 배번 위 로고": "Logo above the back number",
+        "등 이니셜 위치 로고": "In the spot where the initials were on the back",
+        "앞면 배번 위치 로고": "Logo in the front number position",
+        "소매 테이핑": "Sleeve Taping",
+        "어깨 견장": "Shoulder panel",
+        "바지 배번": "Pants number",
+        "3선 테이핑": "3 line taping",
+        "10mm 간격": "10mm space",
+        "2선 테이핑": "2 line taping",
+        "봉제선까지": "up to the seam",
+        "밑단 테이핑": "Hem taping",
+        "옆 라인": "side line",
+        "허리밴딩": "Waist banding",
+        "상의 밑단 테이핑": "Top hem taping",
+        "뒷면 로고": "Back Logo",
+        "뒷면 하단 로고": "Back under logo",
+        "스폰서 로고": "Sponsor logo",
+        "절개": "Cutting",
+        "옆 절개": "Side Cutting",
+        "소매절개": "sleeve cutting",
+        "뒷면 위 로고": "Top back cutting",
+        "뒷면 넥 아래 로고": "Back under the neck logo",
+        "계열": "Based color",
+        "첨부 시안으로 변경": "change it to the attached design",
+        "첨부 이미지로 변경": "change it to the attached design",
+        "가이즈": "Size",
+        "무늬": "pattern",
+        "허리 로고": "Back under logo",
+        "목 뒤 봉제선 안쪽 로고": "Logo inside the back neck seam",
+        "2단": "two rows",
+        "시안명": "Team name",
+        "팀명": "Team name",
+        "특수 문자": "special character",
+        "먼저 주세요": "Please send it first",
+        "먼저 해주세요": "Please send it first",
+        
+        // 추가된 용어들
+        "이니셜 필요없음": "No initials needed",
+        "이니셜 없음": "No initials",
+        "이니셜 제거": "Remove initials",
+        "이니셜 삭제": "Delete initials",
+        "이니셜 없애": "Remove initials",
+        "이니셜 안필요": "No initials needed",
+        "이니셜 불필요": "No initials needed",
+        "이니셜 필요 없음": "No initials needed",
+        "이니셜 필요없어": "No initials needed",
+        "이니셜 필요 없어": "No initials needed",
+        
+        // 자주 사용되는 동사/형용사 추가
+        "변경": "change",
+        "추가": "add",
+        "제거": "remove",
+        "삭제": "delete",
+        "없음": "none",
+        "필요": "need",
+        "필요없음": "not needed",
+        "필요 없음": "not needed",
+        "안필요": "not needed",
+        "불필요": "unnecessary",
+        "수정": "modify",
+        "교체": "replace",
+        "바꿈": "change",
+        "바꾸기": "change",
+        "교환": "exchange",
+        "대체": "substitute",
+        
+        // 위치 관련 추가
+        "위": "above",
+        "아래": "below",
+        "왼쪽": "left",
+        "오른쪽": "right",
+        "중앙": "center",
+        "가운데": "center",
+        "안쪽": "inside",
+        "바깥쪽": "outside",
+        "앞쪽": "front",
+        "뒷쪽": "back",
+        "옆": "side",
+        "양쪽": "both sides",
+        
+        // 크기 관련 추가
+        "크게": "larger",
+        "작게": "smaller",
+        "크기": "size",
+        "길이": "length",
+        "너비": "width",
+        "높이": "height",
+        "두께": "thickness",
+        "굵기": "thickness",
+        
+        // 스타일 관련 추가
+        "스타일": "style",
+        "디자인": "design",
+        "모양": "shape",
+        "형태": "form",
+        "구조": "structure",
+        "배치": "layout",
+        "배열": "arrangement",
+        "위치": "position",
+        "간격": "spacing",
+        
+        // 단위 관련 고정 번역
+        "cm": "cm",
+        "mm": "mm",
+        "m": "m",
+        "km": "km",
+        "kg": "kg",
+        "g": "g",
+        "ml": "ml",
+        "l": "l",
+        "inch": "inch",
+        "ft": "ft",
+        "yd": "yd",
+        "px": "px",
+        "pt": "pt",
+        "em": "em",
+        "rem": "rem",
+        "vw": "vw",
+        "vh": "vh",
+        "%": "%",
+        "°": "°",
+        "℃": "°C",
+        "℉": "°F",
+        
+        // 추가 단위 및 측정 관련
+        "센티미터": "cm",
+        "밀리미터": "mm",
+        "미터": "m",
+        "킬로미터": "km",
+        "킬로그램": "kg",
+        "그램": "g",
+        "밀리리터": "ml",
+        "리터": "l",
+        "인치": "inch",
+        "피트": "ft",
+        "야드": "yd",
+        "픽셀": "px",
+        "포인트": "pt",
+        "퍼센트": "%",
+        "도": "°",
+        "섭씨": "°C",
+        "화씨": "°F",
+        "여백": "margin",
+        "테두리": "border",
+        "테두리선": "border line",
+        "라인": "line",
+        "선": "line",
+        "점선": "dotted line",
+        "실선": "solid line",
+        "굵은선": "thick line",
+        "얇은선": "thin line",
+        
+        // 재질/기법 관련 추가
+        "재질": "material",
+        "소재": "material",
+        "천": "fabric",
+        "원단": "fabric",
+        "직물": "textile",
+        "인쇄": "print",
+        "프린트": "print",
+        "자수품": "embroidery",
+        "스티커": "sticker",
+        "데칼": "decal",
+        "전사": "transfer",
+        "열전사": "heat transfer",
+        "실크스크린": "silkscreen",
+        "디지털프린트": "digital print",
+        "DTG": "DTG",
+        "DTF": "DTF",
+        
+        // 색상 관련 추가
+        "색상": "color",
+        "색깔": "color",
+        "컬러": "color",
+        "톤": "tone",
+        "명도": "brightness",
+        "채도": "saturation",
+        "투명": "transparent",
+        "반투명": "semi-transparent",
+        "불투명": "opaque",
+        "그라데이션 효과": "gradient effect",
+        "오믹": "ombré",
+        "오믹 효과": "ombré effect",
+        
+        // 품질 관련 추가
+        "품질": "quality",
+        "해상도": "resolution",
+        "선명도": "sharpness",
+        "화질": "image quality",
+        "고화질": "high quality",
+        "저화질": "low quality",
+        "최적화": "optimize",
+        "압축": "compress",
+        "확대": "enlarge",
+        "축소": "reduce",
+        "확대/축소": "zoom in/out",
+        
+        // 기타 자주 사용되는 단어들
+        "원본": "original",
+        "복사": "copy",
+        "복제": "duplicate",
+        "샘플": "sample",
+        "목업": "mockup",
+        "프로토타입": "prototype",
+        "버전": "version",
+        "수정본": "revised version",
+        "최종본": "final version",
+        "확정본": "confirmed version",
+        "검토": "review",
+        "검토중": "under review",
+        "승인": "approve",
+        "승인됨": "approved",
+        "거부": "reject",
+        "거부됨": "rejected",
+        "보류": "pending",
+        "대기": "waiting",
+        "완료": "complete",
+        "완료됨": "completed",
+        "진행중": "in progress",
+        "작업중": "working on it",
+        "준비중": "preparing",
+        "제작중": "manufacturing",
+        "생산중": "producing",
+        
+        // 추가 고정 번역
+        "이니셜필요없음": "No initials needed",
+        "이니셜 필요 없음": "No initials needed",
+        "이니셜 필요없어": "No initials needed",
+        "이니셜 필요 없어": "No initials needed",
+        "이니셜 안필요": "No initials needed",
+        "이니셜 불필요": "No initials needed",
+        "이니셜 필요없음": "No initials needed",
+        "이니셜 필요 없음": "No initials needed",
+        "이니셜 없음": "No initials",
+        "이니셜 제거": "Remove initials",
+        "이니셜 삭제": "Delete initials",
+        "이니셜 없애": "Remove initials",
+        
+        // 숫자+한글 조합
+        "404디자인": "404 Design",
+        "404 디자인": "404 Design",
+        "404design": "404 Design",
+        "404 design": "404 Design",
+        
+        // 가슴로고 관련
+        "가슴 로고": "Chest Logo",
+        
+        // 그라데이션 관련 추가
+        "위 자주-아래 백색 그라데이션": "Wine Red to White gradient",
+        "위 회색-아래 백색 그라데이션": "Gray to White gradient",
+        "위 회색/아래 백색 그라데이션": "Gray to White gradient",
+        
+        // 절개 관련 추가
+        "옆절개": "Side Cutting",
+        "옆 절개": "Side Cutting",
+        
+        // 투명도 관련 추가
+        "투명도": "Opacity",
+        "투명하게": "transparent",
+        "투명": "transparent",
+        
+        // 새 이미지 관련 추가
+        "새는 투명도": "bird opacity",
+        "새는 투명하게": "bird transparent",
+        
+        // 무늬/패턴 관련 추가
+        "첨부 무늬": "attached pattern",
+        "첨부 패턴": "attached pattern",
+        
+        // 전체적으로 관련 추가
+        "전체적으로": "entirely",
+        "앞면 전체적으로": "entire front side",
+        
+        // 넣어주세요 관련 추가
+        "넣어주세요": "please apply",
+        "적용해주세요": "please apply",
+        
+        // 참고 관련 추가
+        "참고": "refer to",
+        "사이즈 느낌": "size impression",
+        "절개 사이즈 느낌": "cutting size impression"
+      };
+    }
+    
+    // 역번역 딕셔너리 (영어 → 한국어)
+    function getReverseTranslations() {
+      const translations = getTranslationDictionary();
+      const reverse = {};
+      
+      // 한국어 → 영어 매핑을 뒤집어서 영어 → 한국어로 변환
+      for (const [kor, eng] of Object.entries(translations)) {
+        // 원본 영어 단어
+        reverse[eng] = kor;
+        
+        // 대소문자 변형들 추가
+        reverse[eng.toLowerCase()] = kor;  // 소문자
+        reverse[eng.toUpperCase()] = kor;  // 대문자
+        
+        // 첫 글자만 대문자 (Title Case)
+        const titleCase = eng.charAt(0).toUpperCase() + eng.slice(1).toLowerCase();
+        if (titleCase !== eng) {
+          reverse[titleCase] = kor;
+        }
+        
+        // 공백이 포함된 영어 표현들도 추가
+        if (eng.includes(' ')) {
+          const variations = [
+            eng.toLowerCase(),
+            eng.toUpperCase(),
+            eng.charAt(0).toUpperCase() + eng.slice(1).toLowerCase(),
+            eng.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
+          ];
+          
+          variations.forEach(variation => {
+            if (variation !== eng) {
+              reverse[variation] = kor;
+            }
+          });
+        }
+      }
+      
+      // 추가적인 영어 → 한국어 매핑들
+      const additionalReverse = {
+        // 색상 관련
+        "Light Charcoal": "연챠콜",
+        "Charcoal": "챠콜", 
+        "Black": "검정",
+        "Deep Charcoal": "딥챠콜",
+        "Light Gray": "연회색",
+        "Gray": "회색",
+        "Dark Gray": "진회색",
+        "Silver": "은색",
+        "White": "백색",
+        "Off White": "오프화이트",
+        "Ivory": "아이보리",
+        "Mocha": "모카",
+        "Light Orange": "라이트 오렌지",
+        "Vivid Pink": "진핑크",
+        "Dark Wine Red": "진자주",
+        "Gold": "골드",
+        "Turquoise Blue": "물색",
+        "Blue Green": "청록",
+        "Emerald Green": "비취",
+        "Mint green": "옥색",
+        "Green": "초록",
+        "Pink": "핑크",
+        "Light Pink": "라이트 핑크",
+        "Light Red": "연다홍",
+        "Olive": "올리브",
+        "Cobalt Blue": "코발트",
+        "E-Turquoise Blue": "E물색",
+        "Light Cobalt Blue": "연코발트",
+        "Gray Blue": "공군",
+        "Sky Blue": "중소라",
+        "E-Deep Sky Blue": "E진소라",
+        "Deep Sky Blue": "진소라",
+        "P-Blue": "P-블루",
+        "Purple": "보라",
+        "E-Purple": "E보라",
+        "Dark Purple": "가지",
+        "Coffee": "커피",
+        "Brown": "밤색",
+        "Champagne Gold": "NC골드",
+        "NC Gold": "NC골드",
+        "NC GOLD": "NC골드",
+        "NC gold": "NC골드",
+        "Beige": "베이지",
+        "Light Sky Blue": "연소라",
+        "Yellow Green": "연두",
+        "Moss Green": "진수박",
+        "Dark Green": "수박",
+        "Orange": "오렌지",
+        "Dark Orange": "진오렌지",
+        "Dark Red": "진다홍",
+        "Red": "다홍",
+        "RED": "다홍",
+        "red": "다홍",
+        "E-Wine Red": "E자주",
+        "Wine Red": "자주",
+        "Dark navy": "진곤색",
+        "Royal Blue": "연곤색",
+        "Navy": "곤색",
+        "Navy blue": "북청",
+        "Lemon Yellow": "개나리",
+        "Yellow": "노랑",
+        
+        // 의류 관련
+        "Chest Logo": "가슴로고",
+        "Left chest Logo": "왼쪽 가슴로고",
+        "Left Chest Logo": "왼쪽 가슴로고",
+        "Left Chest": "왼가슴",
+        "Right Chest": "오른가슴",
+        "Back": "등판",
+        "Number": "배번",
+        "Back Number": "등배번",
+        "Initials": "이니셜",
+        "Sleeve": "소매",
+        "Neck": "목",
+        "Collar": "카라",
+        "Rib/Cuff": "시보리",
+        "Right Sleeve": "우소매",
+        "Left Sleeve": "좌소매",
+        "Right Sleeve Logo": "우소매로고",
+        "Left Sleeve Logo": "좌소매로고",
+        "Back Logo": "등판로고",
+        "Back Neck logo": "등판 목 로고",
+        "Back Neck Logo": "등판 목 로고",
+        "Neck logo": "목 로고",
+        "Neck Logo": "목 로고",
+        "Hem": "밑단",
+        "Pocket": "주머니",
+        "Hood": "후드",
+        "Shoulder": "어깨",
+        "Front": "전면",
+        "Label": "라벨",
+        "Embroidery": "자수",
+        "Printing": "나염",
+        "Patch": "패치",
+        "Gradient": "그라데이션",
+        "Oversized Fit": "오버핏",
+        "Slim Fit": "슬림핏",
+        "Regular Fit": "레귤러핏",
+        "Mock-up": "시안",
+        "Sample": "견본",
+        
+        // 언어 관련
+        "Korean": "한글",
+        "English": "영어",
+        "Japanese": "일본어",
+        "Chinese": "중국어",
+        
+        // 신조어/줄임말
+        "Good": "굿",
+        "OK": "ㅇㅋ",
+        "It's okay": "ㄱㅊ",
+        "Good job": "ㅅㄱ",
+        "(crying)": "ㅠㅠ",
+        "lol": "ㅋㅋ",
+        "haha": "ㅎㅎ",
+        "No": "ㄴㄴ",
+        "Yes": "ㅇㅇ",
+        "Wow": "ㄷㄷ",
+        "Crazy": "ㅁㅊ",
+        "Bye": "ㅂㅂ",
+        "Not sure": "ㅁㄹ",
+        "Sorry": "ㅈㅅ",
+        "Applause": "ㅊㅊ",
+        "I agree": "ㅇㅈ",
+        "Be quiet": "ㄷㅊ",
+        "Darn": "ㅅㅂ",
+        "Nice": "ㅅㅅ",
+        
+        // 추가 의류 관련
+        "Top": "상의",
+        "Pants": "하의",
+        "Normal short": "일반형 반팔",
+        "Normal long": "일반형 긴팔",
+        "Raglan short": "라그랑 반팔",
+        "Raglan long": "라그랑 긴팔",
+        "Round": "라운드",
+        "V Neck": "브이넥",
+        "base color": "기본컬러",
+        "Pattern": "패턴",
+        "Chest Emblem": "가슴 엠블럼",
+        "Chest Number": "가슴배번",
+        "Front Logo": "앞면 로고",
+        "Front under logo": "앞면 하단 로고",
+        "Initial area logo": "이니셜 위치 로고",
+        "Logo under the back number": "등 배번 밑 로고",
+        "Logo above the back number": "등 배번 위 로고",
+        "In the spot where the initials were on the back": "등 이니셜 위치 로고",
+        "Logo in the front number position": "앞면 배번 위치 로고",
+        "Sleeve Taping": "소매 테이핑",
+        "Shoulder panel": "어깨 견장",
+        "Pants number": "바지 배번",
+        "3 line taping": "3선 테이핑",
+        "10mm space": "10mm 간격",
+        "2 line taping": "2선 테이핑",
+        "up to the seam": "봉제선까지",
+        "Hem taping": "밑단 테이핑",
+        "side line": "옆 라인",
+        "Waist banding": "허리밴딩",
+        "Top hem taping": "상의 밑단 테이핑",
+        "Back under logo": "뒷면 하단 로고",
+        "Sponsor logo": "스폰서 로고",
+        "Cutting": "절개",
+        "Side Cutting": "옆 절개",
+        "sleeve cutting": "소매절개",
+        "Top back cutting": "뒷면 위 로고",
+        "Back under the neck logo": "뒷면 넥 아래 로고",
+        "Based color": "계열",
+        "change it to the attached design": "첨부 시안으로 변경",
+        "Size": "가이즈",
+        "pattern": "무늬",
+        "Back under logo": "허리 로고",
+        "Logo inside the back neck seam": "목 뒤 봉제선 안쪽 로고",
+        "two rows": "2단",
+        "Team name": "팀명",
+        "special character": "특수 문자",
+        "Please send it first": "먼저 주세요",
+        
+        // 이니셜 관련
+        "No initials needed": "이니셜 필요없음",
+        "No initials": "이니셜 없음",
+        "Remove initials": "이니셜 제거",
+        "Delete initials": "이니셜 삭제",
+        
+        // 동사/형용사
+        "change": "변경",
+        "add": "추가",
+        "remove": "제거",
+        "delete": "삭제",
+        "none": "없음",
+        "need": "필요",
+        "not needed": "필요없음",
+        "unnecessary": "불필요",
+        "modify": "수정",
+        "replace": "교체",
+        "exchange": "교환",
+        "substitute": "대체",
+        
+        // 위치 관련
+        "above": "위",
+        "below": "아래",
+        "left": "왼쪽",
+        "right": "오른쪽",
+        "center": "중앙",
+        "inside": "안쪽",
+        "outside": "바깥쪽",
+        "front": "앞쪽",
+        "back": "뒷쪽",
+        "side": "옆",
+        "both sides": "양쪽",
+        
+        // 크기 관련
+        "larger": "크게",
+        "smaller": "작게",
+        "size": "크기",
+        "length": "길이",
+        "width": "너비",
+        "height": "높이",
+        "thickness": "두께",
+        
+        // 스타일 관련
+        "style": "스타일",
+        "design": "디자인",
+        "shape": "모양",
+        "form": "형태",
+        "structure": "구조",
+        "layout": "배치",
+        "arrangement": "배열",
+        "position": "위치",
+        "spacing": "간격",
+        
+        // 단위 관련
+        "margin": "여백",
+        "border": "테두리",
+        "border line": "테두리선",
+        "line": "라인",
+        "dotted line": "점선",
+        "solid line": "실선",
+        "thick line": "굵은선",
+        "thin line": "얇은선",
+        
+        // 재질/기법 관련
+        "material": "재질",
+        "fabric": "천",
+        "textile": "직물",
+        "print": "인쇄",
+        "embroidery": "자수",
+        "sticker": "스티커",
+        "decal": "데칼",
+        "transfer": "전사",
+        "heat transfer": "열전사",
+        "silkscreen": "실크스크린",
+        "digital print": "디지털프린트",
+        
+        // 색상 관련
+        "color": "색상",
+        "tone": "톤",
+        "brightness": "명도",
+        "saturation": "채도",
+        "transparent": "투명",
+        "semi-transparent": "반투명",
+        "opaque": "불투명",
+        "gradient effect": "그라데이션 효과",
+        "ombré": "오믹",
+        "ombré effect": "오믹 효과",
+        
+        // 품질 관련
+        "quality": "품질",
+        "resolution": "해상도",
+        "sharpness": "선명도",
+        "image quality": "화질",
+        "high quality": "고화질",
+        "low quality": "저화질",
+        "optimize": "최적화",
+        "compress": "압축",
+        "enlarge": "확대",
+        "reduce": "축소",
+        "zoom in/out": "확대/축소",
+        
+        // 기타
+        "original": "원본",
+        "copy": "복사",
+        "duplicate": "복제",
+        "mockup": "목업",
+        "prototype": "프로토타입",
+        "version": "버전",
+        "revised version": "수정본",
+        "final version": "최종본",
+        "confirmed version": "확정본",
+        "review": "검토",
+        "under review": "검토중",
+        "approve": "승인",
+        "approved": "승인됨",
+        "reject": "거부",
+        "rejected": "거부됨",
+        "pending": "보류",
+        "waiting": "대기",
+        "complete": "완료",
+        "completed": "완료됨",
+        "in progress": "진행중",
+        "working on it": "작업중",
+        "preparing": "준비중",
+        "manufacturing": "제작중",
+        "producing": "생산중",
+        
+        // 추가 고정 번역
+        "404 Design": "404디자인",
+        "Wine Red to White gradient": "위 자주-아래 백색 그라데이션",
+        "Gray to White gradient": "위 회색-아래 백색 그라데이션",
+        "Opacity": "투명도",
+        "bird opacity": "새는 투명도",
+        "bird transparent": "새는 투명하게",
+        "attached pattern": "첨부 무늬",
+        "entirely": "전체적으로",
+        "entire front side": "앞면 전체적으로",
+        "please apply": "넣어주세요",
+        "refer to": "참고",
+        "size impression": "사이즈 느낌",
+        "cutting size impression": "절개 사이즈 느낌"
+      };
+      
+      // 추가 매핑들을 reverse 객체에 병합
+      Object.assign(reverse, additionalReverse);
+      
+      return reverse;
+    }
+    
+    // 유틸리티 함수들
+    function clearInput() {
+      document.getElementById('translation-input').value = '';
+      document.getElementById('translation-output').value = '';
+      document.getElementById('translation-status').textContent = '번역할 텍스트를 입력하세요';
+      document.getElementById('translation-status').className = 'translation-status';
+    }
+    
+    function copyInput() {
+      const input = document.getElementById('translation-input');
+      input.select();
+      document.execCommand('copy');
+      showCopyNotification('입력 텍스트가 복사되었습니다.');
+    }
+    
+    function copyOutput() {
+      const output = document.getElementById('translation-output');
+      output.select();
+      document.execCommand('copy');
+      showCopyNotification('번역 결과가 복사되었습니다.');
+    }
+    
+    function swapText() {
+      const input = document.getElementById('translation-input');
+      const output = document.getElementById('translation-output');
+      
+      const temp = input.value;
+      input.value = output.value;
+      output.value = temp;
+      
+      // 방향도 바꾸기
+      const newDirection = currentDirection === 'ko-en' ? 'en-ko' : 'ko-en';
+      setDirection(newDirection);
+    }
+    
+    function showCopyNotification(message) {
+      const status = document.getElementById('translation-status');
+      status.textContent = message;
+      status.className = 'translation-status success';
+      
+      setTimeout(() => {
+        status.textContent = '번역할 텍스트를 입력하세요';
+        status.className = 'translation-status';
+      }, 2000);
+    }
+
+    function insertText(key) {
+      const translations = {
+        "연챠콜": "Light Charcoal",
+  "챠콜": "Charcoal",
+  "검정": "Black",
+  "딥챠콜": "Deep Charcoal",
+  "연회색": "Light Gray",
+  "회색": "Gray",
+  "진회색": "Dark Gray",
+  "은색": "Silver",
+  "백색": "White",
+  "오프화이트": "Off White",
+  "아이보리": "Ivory",
+  "모카": "Mocha",
+  "라이트 오렌지": "Light Orange",
+  "진핑크": "Vivid Pink",
+  "진자주": "Dark Wine Red",
+  "골드": "Gold",
+  "물색": "Turquoise Blue",
+  "청록": "Blue Green",
+  "비취": "Emerald Green",
+  "옥색": "Mint green",
+  "초록": "Green",
+  "핑크": "Pink",
+  "라이트 핑크": "Light Pink",
+  "연다홍": "Light Red",
+  "올리브": "Olive",
+  "코발트": "Cobalt Blue",
+  "E물색": "E-Turquoise Blue",
+  "연코발트": "Light Cobalt Blue",
+  "공군": "Gray Blue",
+  "중소라": "Sky Blue",
+  "E진소라": "E-Deep Sky Blue",
+  "진소라": "Deep Sky Blue",
+  "P-블루": "P-Blue",
+  "보라": "Purple",
+  "E보라": "E-Purple",
+  "가지": "Dark Purple",
+  "커피": "Coffee",
+  "밤색": "Brown",
+  "NC골드": "Champagne Gold",
+  "베이지": "Beige",
+  "연소라": "Light Sky Blue",
+  "연두": "Yellow Green",
+  "진수박": "Moss Green",
+  "수박": "Dark Green",
+  "오렌지": "Orange",
+  "진오렌지": "Dark Orange",
+  "진다홍": "Dark Red",
+  "다홍": "Red",
+  "E자주": "E-Wine Red",
+  "자주": "Wine Red",
+  "진곤색": "Dark navy",
+  "연곤색": "Royal Blue",
+  "곤색": "Navy",
+  "북청": "Navy blue",
+  "로얄": "Royal Blue",
+  "개나리": "Lemon Yellow",
+  "노랑": "Yellow",
+  "가슴로고": "Chest Logo",
+  "왼가슴": "Left Chest",
+  "오른가슴": "Right Chest",
+  "등판": "Back",
+  "배번": "Number",
+  "등배번": "Back Number",
+  "등번호": "Back Number",
+  "이니셜": "Initials",
+  "소매": "Sleeve",
+  "목": "Neck",
+  "카라": "Collar",
+  "시보리": "Rib/Cuff",
+  "우소매": "Right Sleeve",
+  "좌소매": "Left Sleeve",
+  "우소매로고": "Right Sleeve Logo",
+  "좌소매로고": "Left Sleeve Logo",
+  "등판로고": "Back Logo",
+  "밑단": "Hem",
+  "주머니": "Pocket",
+  "후드": "Hood",
+  "어깨": "Shoulder",
+  "전면": "Front",
+  "후면": "Back",
+  "라벨": "Label",
+  "자수": "Embroidery",
+  "나염": "Printing",
+  "패치": "Patch",
+  "그라데이션": "Gradient",
+  "오버핏": "Oversized Fit",
+  "슬림핏": "Slim Fit",
+  "레귤러핏": "Regular Fit",
+  "시안": "Mock-up",
+  "견본": "Sample",
+
+  // 새로 추가된 고정 번역
+  "등 이니셜 위치 로고": "Back Initial Position Logo",
+  "가슴 팀명 동일": "Same chest Logo",
+  "이니셜 없음": "Remove initials",
+  "상의,하의": "Shirt, pants",
+  "상의/하의": "Shirt/pants",
+  "안쪽면": "inner side",
+  "바깥쪽면": "outer side",
+  "앞면": "front side",
+  "뒷면": "back side",
+  "안쪽": "inside",
+  "바깥쪽": "outside",
+
+  // 일본어 고정 번역 (번역하지 않음)
+  "キャップ": "キャップ",
+  "昇華パーカー": "昇華パーカー",
+  "昇華ハーフパンツ": "昇華ハーフパンツ",
+  "昇華ウインドブレーカー": "昇華ウインドブレーカー",
+  "オリジナルソックス": "オリジナルソックス",
+  "アームスリーブ": "アームスリーブ",
+
+  // 주요 색상 추가 (일관성 확보)
+  "빨강": "Red",
+  "빨간색": "Red",
+  "주황": "Orange",
+  "주황색": "Orange",
+  "파랑": "Blue",
+  "파란색": "Blue",
+  "연핑크": "Light Pink",
+  
+  // 언어 관련 고정 번역
+  "한글": "Korean",
+  "한국어": "Korean",
+  "영어": "English",
+  "일본어": "Japanese",
+  "중국어": "Chinese",
+  "독일어": "German",
+  "프랑스어": "French",
+  "스페인어": "Spanish",
+  "이탈리아어": "Italian",
+  "러시아어": "Russian",
+  "포르투갈어": "Portuguese",
+  "아랍어": "Arabic",
+  "태국어": "Thai",
+  "베트남어": "Vietnamese",
+  "인도네시아어": "Indonesian",
+  "말레이시아어": "Malaysian",
+  "필리핀어": "Filipino",
+  "힌디어": "Hindi",
+  "터키어": "Turkish",
+  "네덜란드어": "Dutch",
+  "스웨덴어": "Swedish",
+  "노르웨이어": "Norwegian",
+  "덴마크어": "Danish",
+  "핀란드어": "Finnish",
+  "폴란드어": "Polish",
+  "체코어": "Czech",
+  "헝가리어": "Hungarian",
+  "루마니아어": "Romanian",
+  "불가리아어": "Bulgarian",
+  "그리스어": "Greek",
+  "히브리어": "Hebrew",
+  "페르시아어": "Persian",
+  "우르두어": "Urdu",
+  "벵골어": "Bengali",
+  "타밀어": "Tamil",
+  "텔루구어": "Telugu",
+  "칸나다어": "Kannada",
+  "말라얄람어": "Malayalam",
+  "구자라트어": "Gujarati",
+  "마라티어": "Marathi",
+  "펀자브어": "Punjabi",
+  "오리야어": "Odia",
+  "아삼어": "Assamese",
+  "카슈미르어": "Kashmiri",
+  "네팔어": "Nepali",
+  "스리랑카어": "Sinhala",
+  "미얀마어": "Burmese",
+  "캄보디아어": "Khmer",
+  "라오스어": "Lao",
+  "몽골어": "Mongolian",
+  "티베트어": "Tibetan",
+  "우즈베크어": "Uzbek",
+  "카자흐어": "Kazakh",
+  "키르기스어": "Kyrgyz",
+  "타지크어": "Tajik",
+  "투르크멘어": "Turkmen",
+  "아제르바이잔어": "Azerbaijani",
+  "조지아어": "Georgian",
+  "아르메니아어": "Armenian",
+  "알바니아어": "Albanian",
+  "마케도니아어": "Macedonian",
+  "세르비아어": "Serbian",
+  "크로아티아어": "Croatian",
+  "슬로베니아어": "Slovenian",
+  "슬로바키아어": "Slovak",
+  "리투아니아어": "Lithuanian",
+  "라트비아어": "Latvian",
+  "에스토니아어": "Estonian",
+  "아이슬란드어": "Icelandic",
+  "아일랜드어": "Irish",
+  "웨일스어": "Welsh",
+  "스코틀랜드어": "Scottish Gaelic",
+  "브르타뉴어": "Breton",
+  "갈리시아어": "Galician",
+  "카탈루냐어": "Catalan",
+  "바스크어": "Basque",
+  "아랍어": "Arabic",
+  "페르시아어": "Persian",
+  "터키어": "Turkish",
+  "아제르바이잔어": "Azerbaijani",
+  "우즈베크어": "Uzbek",
+  "카자흐어": "Kazakh",
+  "키르기스어": "Kyrgyz",
+  "타지크어": "Tajik",
+  "투르크멘어": "Turkmen",
+  "우이구르어": "Uyghur",
+  "타타르어": "Tatar",
+  "바시키르어": "Bashkir",
+  "추바시어": "Chuvash",
+  "야쿠트어": "Yakut",
+  "부랴트어": "Buryat",
+  "칼미크어": "Kalmyk",
+  "체첸어": "Chechen",
+  "인구시어": "Ingush",
+  "아바르어": "Avar",
+  "다르긴어": "Dargwa",
+  "라크어": "Lak",
+  "레즈긴어": "Lezgin",
+  "타바사란어": "Tabasaran",
+  "아구르어": "Aghul",
+  "루툴어": "Rutul",
+  "차후르어": "Tsakhur",
+  "크리어": "Cree",
+  "이누이트어": "Inuktitut",
+  "오지브웨어": "Ojibwe",
+  "체로키어": "Cherokee",
+  "나바호어": "Navajo",
+  "하와이어": "Hawaiian",
+  "마오리어": "Maori",
+  "사모아어": "Samoan",
+  "통가어": "Tongan",
+  "피지어": "Fijian",
+  "파푸아뉴기니어": "Tok Pisin",
+  "솔로몬제도어": "Pijin",
+  "바누아투어": "Bislama",
+
+  // 신조어/줄임말 추가
+  "굿": "Good",
+  "ㅇㅋ": "OK",
+  "ㄱㅊ": "It's okay",
+  "ㅅㄱ": "Good job",
+  "ㅊㅋ": "Congrats",
+  "ㅠㅠ": "(crying)",
+  "ㅋㅋ": "lol",
+  "ㅎㅎ": "haha",
+  "ㄴㄴ": "No",
+  "ㅇㅇ": "Yes",
+  "ㄷㄷ": "Wow",
+  "ㅁㅊ": "Crazy",
+  "ㅂㅂ": "Bye",
+  "ㅁㄹ": "Not sure",
+  "ㅈㅅ": "Sorry",
+  "ㅊㅊ": "Applause",
+  "ㅇㅈ": "I agree",
+  "ㄷㅊ": "Be quiet",
+  "ㅅㅂ": "Darn",
+  "ㅅㅅ": "Nice",
+
+  // 의류/디자인 관련 추가 번역
+  "상의": "Top",
+  "하의": "Pants",
+  "일반형 반팔": "Normal short",
+  "일반형 긴팔": "Normal long",
+  "라그랑 반팔": "Raglan short",
+  "라그랑 긴팔": "Raglan long",
+  "넥": "Neck",
+  "라운드": "Round",
+  "브이넥": "V Neck",
+  "칼라": "Collar",
+  "기본컬러": "base color",
+  "패턴": "Pattern",
+  "가슴로고": "Chest Logo",
+  "가슴 엠블럼": "Chest Emblem",
+  "가슴배번": "Chest Number",
+  "앞면 로고": "Front Logo",
+  "앞면 하단 로고": "Front under logo",
+  "이니셜 위치 로고": "Initial area logo",
+  "등 배번 밑 로고": "Logo under the back number",
+  "등 배번 위 로고": "Logo above the back number",
+  "등 이니셜 위치 로고": "In the spot where the initials were on the back",
+  "앞면 배번 위치 로고": "Logo in the front number position",
+  "소매 테이핑": "Sleeve Taping",
+  "어깨 견장": "Shoulder panel",
+  "바지 배번": "Pants number",
+  "3선 테이핑": "3 line taping",
+  "10mm 간격": "10mm space",
+  "2선 테이핑": "2 line taping",
+  "봉제선까지": "up to the seam",
+  "밑단 테이핑": "Hem taping",
+  "옆 라인": "side line",
+  "허리밴딩": "Waist banding",
+  "상의 밑단 테이핑": "Top hem taping",
+  "뒷면 로고": "Back Logo",
+  "뒷면 하단 로고": "Back under logo",
+  "스폰서 로고": "Sponsor logo",
+  "절개": "Cutting",
+  "옆 절개": "Side Cutting",
+  "소매절개": "sleeve cutting",
+  "뒷면 위 로고": "Top back cutting",
+  "뒷면 넥 아래 로고": "Back under the neck logo",
+  "계열": "Based color",
+  "첨부 시안으로 변경": "change it to the attached design",
+  "첨부 이미지로 변경": "change it to the attached design",
+  "가이즈": "Size",
+  "무늬": "pattern",
+  "허리 로고": "Back under logo",
+  "목 뒤 봉제선 안쪽 로고": "Logo inside the back neck seam",
+  "2단": "two rows",
+  "시안명": "Team name",
+  "팀명": "Team name",
+  "특수 문자": "special character",
+  "먼저 주세요": "Please send it first",
+  "먼저 해주세요": "Please send it first",
+  
+  // 추가된 용어들
+  "이니셜 필요없음": "No initials needed",
+  "이니셜 없음": "No initials",
+  "이니셜 제거": "Remove initials",
+  "이니셜 삭제": "Delete initials",
+  "이니셜 없애": "Remove initials",
+  "이니셜 안필요": "No initials needed",
+  "이니셜 불필요": "No initials needed",
+  "이니셜 필요 없음": "No initials needed",
+  "이니셜 필요없어": "No initials needed",
+  "이니셜 필요 없어": "No initials needed",
+  
+  // 자주 사용되는 동사/형용사 추가
+  "변경": "change",
+  "추가": "add",
+  "제거": "remove",
+  "삭제": "delete",
+  "없음": "none",
+  "필요": "need",
+  "필요없음": "not needed",
+  "필요 없음": "not needed",
+  "안필요": "not needed",
+  "불필요": "unnecessary",
+  "수정": "modify",
+  "교체": "replace",
+  "바꿈": "change",
+  "바꾸기": "change",
+  "교환": "exchange",
+  "대체": "substitute",
+  
+  // 위치 관련 추가
+  "위": "above",
+  "아래": "below",
+  "왼쪽": "left",
+  "오른쪽": "right",
+  "중앙": "center",
+  "가운데": "center",
+  "안쪽": "inside",
+  "바깥쪽": "outside",
+  "앞쪽": "front",
+  "뒷쪽": "back",
+  "옆": "side",
+  "양쪽": "both sides",
+  
+  // 크기 관련 추가
+  "크게": "larger",
+  "작게": "smaller",
+  "크기": "size",
+  "길이": "length",
+  "너비": "width",
+  "높이": "height",
+  "두께": "thickness",
+  "굵기": "thickness",
+  
+  // 스타일 관련 추가
+  "스타일": "style",
+  "디자인": "design",
+  "모양": "shape",
+  "형태": "form",
+  "구조": "structure",
+  "배치": "layout",
+  "배열": "arrangement",
+  "위치": "position",
+  "간격": "spacing",
+  
+  // 단위 관련 고정 번역
+  "cm": "cm",
+  "mm": "mm",
+  "m": "m",
+  "km": "km",
+  "kg": "kg",
+  "g": "g",
+  "ml": "ml",
+  "l": "l",
+  "inch": "inch",
+  "ft": "ft",
+  "yd": "yd",
+  "px": "px",
+  "pt": "pt",
+  "em": "em",
+  "rem": "rem",
+  "vw": "vw",
+  "vh": "vh",
+  "%": "%",
+  "°": "°",
+  "℃": "°C",
+  "℉": "°F",
+  
+  // 추가 단위 및 측정 관련
+  "센티미터": "cm",
+  "밀리미터": "mm",
+  "미터": "m",
+  "킬로미터": "km",
+  "킬로그램": "kg",
+  "그램": "g",
+  "밀리리터": "ml",
+  "리터": "l",
+  "인치": "inch",
+  "피트": "ft",
+  "야드": "yd",
+  "픽셀": "px",
+  "포인트": "pt",
+  "퍼센트": "%",
+  "도": "°",
+  "섭씨": "°C",
+  "화씨": "°F",
+  "여백": "margin",
+  "테두리": "border",
+  "테두리선": "border line",
+  "라인": "line",
+  "선": "line",
+  "점선": "dotted line",
+  "실선": "solid line",
+  "굵은선": "thick line",
+  "얇은선": "thin line",
+  
+  // 재질/기법 관련 추가
+  "재질": "material",
+  "소재": "material",
+  "천": "fabric",
+  "원단": "fabric",
+  "직물": "textile",
+  "인쇄": "print",
+  "프린트": "print",
+  "자수": "embroidery",
+  "자수품": "embroidery",
+  "나염": "printing",
+  "패치": "patch",
+  "스티커": "sticker",
+  "데칼": "decal",
+  "전사": "transfer",
+  "열전사": "heat transfer",
+  "실크스크린": "silkscreen",
+  "디지털프린트": "digital print",
+  "DTG": "DTG",
+  "DTF": "DTF",
+  
+  // 색상 관련 추가
+  "색상": "color",
+  "색깔": "color",
+  "컬러": "color",
+  "톤": "tone",
+  "명도": "brightness",
+  "채도": "saturation",
+  "투명": "transparent",
+  "반투명": "semi-transparent",
+  "불투명": "opaque",
+  "그라데이션": "gradient",
+  "그라데이션 효과": "gradient effect",
+  "오믹": "ombré",
+  "오믹 효과": "ombré effect",
+  
+  // 품질 관련 추가
+  "품질": "quality",
+  "해상도": "resolution",
+  "선명도": "sharpness",
+  "화질": "image quality",
+  "고화질": "high quality",
+  "저화질": "low quality",
+  "최적화": "optimize",
+  "압축": "compress",
+  "확대": "enlarge",
+  "축소": "reduce",
+  "확대/축소": "zoom in/out",
+  
+  // 기타 자주 사용되는 단어들
+  "원본": "original",
+  "복사": "copy",
+  "복제": "duplicate",
+  "샘플": "sample",
+  "견본": "sample",
+  "시안": "mockup",
+  "목업": "mockup",
+  "프로토타입": "prototype",
+  "버전": "version",
+  "수정본": "revised version",
+  "최종본": "final version",
+  "확정본": "confirmed version",
+  "검토": "review",
+  "검토중": "under review",
+  "승인": "approve",
+  "승인됨": "approved",
+  "거부": "reject",
+  "거부됨": "rejected",
+  "보류": "pending",
+  "대기": "waiting",
+  "완료": "complete",
+  "완료됨": "completed",
+  "진행중": "in progress",
+  "작업중": "working on it",
+  "준비중": "preparing",
+  "제작중": "manufacturing",
+  "생산중": "producing",
+  
+  // 추가 고정 번역
+  "이니셜필요없음": "No initials needed",
+  "이니셜 필요 없음": "No initials needed",
+  "이니셜 필요없어": "No initials needed",
+  "이니셜 필요 없어": "No initials needed",
+  "이니셜 안필요": "No initials needed",
+  "이니셜 불필요": "No initials needed",
+  "이니셜 필요없음": "No initials needed",
+  "이니셜 필요 없음": "No initials needed",
+  "이니셜 없음": "No initials",
+  "이니셜 제거": "Remove initials",
+  "이니셜 삭제": "Delete initials",
+  "이니셜 없애": "Remove initials",
+  
+  // 숫자+한글 조합
+  "404디자인": "404 Design",
+  "404 디자인": "404 Design",
+  "404design": "404 Design",
+  "404 design": "404 Design",
+  
+  // 가슴로고 관련
+  "가슴로고": "Chest Logo",
+  "가슴 로고": "Chest Logo",
+  
+  // 그라데이션 관련 추가
+  "위 자주-아래 백색 그라데이션": "Wine Red to White gradient",
+  "위 회색-아래 백색 그라데이션": "Gray to White gradient",
+  "위 회색/아래 백색 그라데이션": "Gray to White gradient",
+  
+  // 절개 관련 추가
+  "옆절개": "Side Cutting",
+  "옆 절개": "Side Cutting",
+  
+  // 투명도 관련 추가
+  "투명도": "Opacity",
+  "투명하게": "transparent",
+  "투명": "transparent",
+  
+  // 새 이미지 관련 추가
+  "새는 투명도": "bird opacity",
+  "새는 투명하게": "bird transparent",
+  
+  // 무늬/패턴 관련 추가
+  "첨부 무늬": "attached pattern",
+  "첨부 패턴": "attached pattern",
+  
+  // 전체적으로 관련 추가
+  "전체적으로": "entirely",
+  "앞면 전체적으로": "entire front side",
+  
+  // 넣어주세요 관련 추가
+  "넣어주세요": "please apply",
+  "적용해주세요": "please apply",
+  
+  // 참고 관련 추가
+  "참고": "refer to",
+  "사이즈 느낌": "size impression",
+  "절개 사이즈 느낌": "cutting size impression",
+  
+};
+      const output = document.getElementById("output");
+      const currentText = output.value === "Text will be added here" ? "" : output.value;
+      output.value = currentText + (currentText ? " " : "") + translations[key];
+    }
+  </script>
+<h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Soccer part⚽</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px;"><button onclick="insertText('Nomal short sleeve')" style="background-color: #90ee90; margin: 5px;">Nomal short sleeve</button><button onclick="insertText('Nomal long sleeve')" style="background-color: #90ee90; margin: 5px;">Nomal long sleeve</button><button onclick="insertText('Raglan short sleeve')" style="background-color: #90ee90; margin: 5px;">Raglan short sleeve</button><button onclick="insertText('Raglan long sleeve')" style="background-color: #90ee90; margin: 5px;">Raglan long sleeve</button><button onclick="insertText('Neck')" style="background-color: #90ee90; margin: 5px;">Neck</button><button onclick="insertText('Round')" style="background-color: #90ee90; margin: 5px;">Round</button><button onclick="insertText('V Neck')" style="background-color: #90ee90; margin: 5px;">V Neck</button><button onclick="insertText('Collor')" style="background-color: #90ee90; margin: 5px;">Collor</button><button onclick="insertText('Sleeve Taping')" style="background-color: #90ee90; margin: 5px;">Sleeve Taping</button><button onclick="insertText('Shoulder panel')" style="background-color: #90ee90; margin: 5px;">Shoulder panel</button><button onclick="insertText('3 line taping')" style="background-color: #90ee90; margin: 5px;">3 line taping</button><button onclick="insertText('2 line taping')" style="background-color: #90ee90; margin: 5px;">2 line taping</button><button onclick="insertText('1 line taping')" style="background-color: #90ee90; margin: 5px;">1 line taping</button><button onclick="insertText('up to the seam')" style="background-color: #90ee90; margin: 5px;">up to the seam</button><button onclick="insertText('Hem taping')" style="background-color: #90ee90; margin: 5px;">Hem taping</button><button onclick="insertText('side line')" style="background-color: #90ee90; margin: 5px;">side line</button><h3 onclick="toggleSection(this)" style="cursor: pointer; user-select: none; margin-top:15px;">▶ Soccer logo basic size</h3><div class="section-content" style="display: none; background-color: #ffffff; padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-top:5px;"><table style="width:100%; border-collapse: collapse; text-align:center; font-weight:normal;"><tr><th colspan="2" style="border:1px solid #ccc; padding:8px; background:#ffe6f0; font-weight:bold;">Top</th><th colspan="2" style="border:1px solid #ccc; padding:8px; background:#e6f0ff; font-weight:bold;">Pants</th></tr><tr><td style="border:1px solid #ccc; padding:8px;">Chest logo</td><td style="border:1px solid #ccc; padding:8px;">W 30cm</td><td style="border:1px solid #ccc; padding:8px;">Pants Number</td><td style="border:1px solid #ccc; padding:8px;">H 10cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Chest Number</td><td style="border:1px solid #ccc; padding:8px;">H 12cm</td><td style="border:1px solid #ccc; padding:8px;">Emblem</td><td style="border:1px solid #ccc; padding:8px;">H 8cm / W 8cm</td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Emblem</td><td style="border:1px solid #ccc; padding:8px;">H 8cm / W 8cm</td><td style="border:1px solid #ccc; padding:8px;"></td><td style="border:1px solid #ccc; padding:8px;"></td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Initial</td><td style="border:1px solid #ccc; padding:8px;">H 6.5cm</td><td style="border:1px solid #ccc; padding:8px;"></td><td style="border:1px solid #ccc; padding:8px;"></td></tr><tr><td style="border:1px solid #ccc; padding:8px;">Back Number</td><td style="border:1px solid #ccc; padding:8px;">H 25cm</td><td style="border:1px solid #ccc; padding:8px;"></td><td style="border:1px solid #ccc; padding:8px;"></td></tr></table></div></div><h2 onclick="toggleSection(this)" style="cursor: pointer; user-select: none;">▶ Size📏</h2><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px;"><button onclick="insertText('Width')" style="background-color: #90ee90; margin: 5px;">Width</button><button onclick="insertText('Height')" style="background-color: #90ee90; margin: 5px;">Height</button></div><div class="section-content" style="display: none; background-color: #f2f2f2; padding: 15px; border-radius: 6px; margin-bottom: 10px;"><button onclick="insertText('Width')" style="background-color: #90ee90; margin: 5px;">Width</button><button onclick="insertText('Height')" style="background-color: #90ee90; margin: 5px;">Height</button></div><textarea id="output" rows="6" style="width: 100%; font-size: 1.2em;">Text will be added here</textarea>
+</div>
+
+<!-- Translation System 탭 -->
+<div id="translation-system" class="tab-content">
+  <h2>Translation Bot System</h2>
+  
+  <!-- 실시간 번역 섹션 -->
+  <div class="translation-section">
+    <h3>🌐 Real-time Translation</h3>
+    <p>번역봇 시스템을 사용하여 실시간으로 번역할 수 있습니다.</p>
+    
+    <div class="translation-container">
+      <!-- 번역 방향 선택 -->
+      <div class="translation-direction">
+        <button class="direction-btn active" onclick="setDirection('ko-en')" id="ko-en-btn">
+          🇰🇷 한국어 → 🇺🇸 영어
+        </button>
+        <button class="direction-btn" onclick="setDirection('en-ko')" id="en-ko-btn">
+          🇺🇸 영어 → 🇰🇷 한국어
+        </button>
+      </div>
+      
+      <!-- 번역 입력/출력 영역 -->
+      <div class="translation-area">
+        <div class="input-area">
+          <textarea 
+            id="translation-input" 
+            placeholder="번역할 텍스트를 입력하세요..."
+            oninput="translateText()"
+          ></textarea>
+          <div class="input-actions">
+            <button class="action-btn" onclick="clearInput()">🗑️ 지우기</button>
+            <button class="action-btn" onclick="copyInput()">📋 복사</button>
+          </div>
+        </div>
+        
+        <div class="translation-arrow">➡️</div>
+        
+        <div class="output-area">
+          <textarea 
+            id="translation-output" 
+            placeholder="번역 결과가 여기에 표시됩니다..."
+            readonly
+          ></textarea>
+          <div class="output-actions">
+            <button class="action-btn" onclick="copyOutput()">📋 복사</button>
+            <button class="action-btn" onclick="swapText()">🔄 바꾸기</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 번역 상태 표시 -->
+      <div class="translation-status" id="translation-status">
+        번역할 텍스트를 입력하세요
+      </div>
+    </div>
+  </div>
+      <div class="api-notice" style="background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+      <strong>✅ API 키 설정됨:</strong> Gemini API 키가 설정되어 있습니다. 
+      <br><br>
+      <strong>현재 상태:</strong> 실제 Gemini API를 사용하여 번역합니다.
+      <br>
+      <strong>디버깅:</strong> 브라우저 개발자 도구(F12)의 Console 탭에서 API 호출 로그를 확인할 수 있습니다.
+      <br><br>
+      <strong>테스트:</strong> "안녕하세요" 또는 "가슴로고" 같은 텍스트를 입력해보세요.
+    </div>
+  <!-- 시스템 정보 섹션들 -->
+  <div class="translation-section">
+    <h3>📚 Fixed Translation Dictionary</h3>
+    <p>번역봇에서 사용하는 고정 번역 딕셔너리입니다. 한국어 ↔ 영어 양방향 매핑을 포함합니다.</p>
+    <div class="code-block" id="translation-dict">
+      // 고정 번역 딕셔너리 로딩 중...
+    </div>
+  </div>
+  
+  <div class="translation-section">
+    <h3>🧠 LLM Translation Prompts</h3>
+    <p>Gemini AI에 전송되는 번역 프롬프트입니다.</p>
+    <div class="code-block" id="translation-prompts">
+      // 번역 프롬프트 로딩 중...
+    </div>
+  </div>
+  
+  <div class="translation-section">
+    <h3>🔧 Translation Functions</h3>
+    <p>번역 시스템의 주요 함수들입니다.</p>
+    <div class="code-block" id="translation-functions">
+      // 번역 함수 로딩 중...
+    </div>
+  </div>
+</div></body>
+</html>

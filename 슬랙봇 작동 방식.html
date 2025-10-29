@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬랙봇 작동 방식 설명서</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+            line-height: 1.8;
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 2rem;
+        }
+        h1, h2 {
+            color: #4a154b; /* Slack Purple */
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        h2 {
+            font-size: 1.8rem;
+        }
+        .role-section {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .role-card {
+            flex: 1;
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .role-card h3 {
+            font-size: 1.4rem;
+            color: #36C5F0; /* Slack Blue */
+            margin-top: 0;
+        }
+        ol, ul {
+            padding-left: 1.5rem;
+        }
+        li {
+            margin-bottom: 0.8rem;
+        }
+        strong {
+            color: #ECB22E; /* Slack Yellow */
+            font-weight: 700;
+        }
+        .diagram-section {
+            margin-top: 3rem;
+            text-align: center;
+        }
+        .diagram-placeholder {
+            background-color: #e9ecef;
+            padding: 2rem;
+            border-radius: 8px;
+            border: 2px dashed #adb5bd;
+            font-size: 1.1rem;
+            color: #495057;
+        }
+        code {
+            background-color: #e0e0e0;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+        }
+        ul li {
+            margin-bottom: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>슬랙봇 작동 방식</h1>
+        <p>디자인팀의 업무 효율을 높이기 위해 만들어진 번역봇. 복잡한 요청을 자동으로 번역하고 깔끔하게 정리하며, 중요한 내용을 보관하는 등 다양한 역할을 수행. <br><br>봇의 주요 기능은 크게 세 가지:</p>  
+
+        <div class="role-section">
+            <div class="role-card">
+                <h3>① 똑똑한 양식 번역 📝</h3>
+                <p>더 유연해진 방식으로 디자인 요청을 올리면, 봇이 순서대로 일을 처리.</p>
+                <ol>
+                    <li><strong>더 유연해진 양식 분석</strong>:
+                        <ul>
+                            <li><b>헤더 인식:</b> <code>신규</code>, <code>[수정]</code>, <code>【신규】</code> 등 어떤 형태든 인식.</li>
+                            <li><b>한 줄 요청:</b> <code>팀명: MFC_1st 신규</code>처럼 팀명과 상태를 한 줄에 작성 가능.</li>
+                            <li><b>라벨 생략:</b> <code>디자인 요청사항:</code> 라벨 없이, 팀명 아래에 바로 내용 작성 가능.</li>
+                        </ul>
+                    </li>
+                    <li><strong>오타 교정</strong>: '태두리' 같은 오타를 '테두리'로 알아서 고침.</li>
+                    <li><strong>전문 번역</strong>: GPT-4를 이용해 요청사항을 <strong>명확하고 간결한</strong> 전문 용어로 번역.</li>
+                    <li><strong>파일 정리</strong>: 첨부된 파일이 <strong>이미지</strong>인지, <strong>일반 파일</strong>인지 구분하여 깔끔하게 표시.</li>
+                    <li><strong>요약 카드 제작</strong>: 번역 내용, 파일, 상태 버튼을 합쳐 보기 좋은 '요약 카드' 제작.</li>
+                    <li><strong>자동 보관 및 고정</strong>: 완성된 카드를 지정된 '보관 채널'에 <strong>저장</strong>하고, 나중에 찾아보기 쉽도록 <strong>상단에 고정</strong>.</li>
+                </ol>
+            </div>
+            <div class="role-card">
+                <h3>② 실시간 통역사 🌐</h3>
+                <p>양식이 아닌 일반 메시지가 올라오면, 실시간 통역사로 작동.</p>
+                <ol>
+                    <li><strong>스마트 언어 감지</strong>: 
+                        <ul>
+                            <li><b>다국어 혼재:</b> 한글, 일본어, 영어가 섞인 메시지도 정확히 판단.</li>
+                            <li><b>예시:</b> <code>｟つつみ家｠로고 조금 작게해주세요</code> → <code>((つつみ家))Please make the logo a bit smaller.</code></li>
+                        </ul>
+                    </li>
+                    <li><strong>특수 기호 보존</strong>: <code>(())</code> 괄호 안의 내용은 번역하지 않고 그대로 보존.</li>
+                    <li><strong>오타 교정</strong>: 간단한 오타를 자동으로 수정.</li>
+                    <li><strong>빠른 번역</strong>: 전체 내용을 반대 언어로 빠르게 번역해서 보여줌.</li>
+                    <li><strong>리액션 버튼</strong>: 번역 결과에 👍 ✅ ❌ 👀 🫡 💯 리액션 버튼 자동 추가.</li>
+                </ol>
+            </div>
+            <div class="role-card">
+                <h3>③ 상태 관리 매니저 📊</h3>
+                <p>요청 카드에 있는 상태 버튼이 눌리면, 봇이 매니저처럼 작동.</p>
+                <ol>
+                    <li><strong>상태 변경</strong>: <code>In Progress</code> 같은 버튼이 눌리면, 'Status'를 해당 상태로 즉시 변경.</li>
+                    <li><strong>담당자 기록</strong>: 버튼을 누른 사람을 '작업자'로 자동으로 기록하여 누가 담당하고 있는지 명확히 표시.</li>
+                </ol>
+            </div>
+        </div>
+
+        <h2>최신 업데이트 기능 ✨</h2>
+        <div class="role-section">
+            <div class="role-card">
+                <h3>번역 품질 대폭 향상 </h3>
+                <ul>
+                    <li><strong>질문 감지 및 보존:</strong> 한국어 질문 패턴(<code>야?</code>, <code>지?</code>, <code>까?</code> 등)을 정확히 감지하여 질문으로 번역.</li>
+                    <li><strong>어조 및 의도 보존:</strong> 원본의 톤과 의도를 그대로 유지, 개인 대명사(I, you 등) 무단 추가 방지.</li>
+                    <li><strong>특수문자 보존:</strong> <code>></code>, <code><</code>, <code>=</code>, <code>+</code>, <code>-</code> 등의 특수문자가 번역되지 않고 보존.</li>
+                    <li><strong>고정 번역 딕셔너리:</strong> 의류, 디자인 용어와 신조어, 줄임말을 정확히 번역.</li>
+                    <li><strong>번역 방향 자동 결정:</strong> 메시지 내 한글/일본어/영문자 수를 비교해 번역 방향 결정.</li>
+                    <li><strong>번역 가이드라인 강화:</strong> "입력 언어와 상관없이 무조건 번역", "의미 없는 텍스트도 번역", "안내 메시지 반환 금지" 지침 추가.</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <h3>팀명 파싱 개선 </h3>
+                <ul>
+                    <li><strong>다중 라인 팀명 지원:</strong> 여러 줄의 팀명이 모두 올바르게 처리됨.</li>
+                    <li><strong>예시:</strong> 
+                        <pre>팀명: FREEDOM_1st
+FREEDOM_2nd
+FREEDOM_3rd
+FREEDOM_4th</pre>
+                        모든 라인이 팀명으로 인식됨.
+                    </li>
+                    <li><strong>유연한 양식 처리:</strong> <code>디자인 요청사항:</code> 라벨이 나올 때까지 모든 내용을 팀명으로 처리.</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <h3>사용자 경험 개선 </h3>
+                <ul>
+                    <li><strong>리액션 버튼:</strong> 사용자 메시지에 자동으로 리액션 버튼 추가 (👍 ✅ ❌ 👀 🫡 💯).</li>
+                    <li><strong>특수 기호 보존:</strong> <code>(())</code> 괄호 안의 브랜드명, 로고명 등은 번역하지 않고 그대로 보존.</li>
+                    <li><strong>다국어 지원:</strong> 일본어와 영어가 섞인 메시지도 자연스럽게 처리.</li>
+                    <li><strong>오타 자동 교정:</strong> '태두리' → '테두리', '가숨로고' → '가슴로고' 등 자동 수정.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="role-section">
+            <div class="role-card">
+                <h3>기술적 개선 🔧</h3>
+                <ul>
+                    <li><strong>전처리 함수 개선:</strong> 영어 문자를 정상 처리하도록 정규식 수정.</li>
+                    <li><strong>번역 실패 방지:</strong> 번역 가이드라인에 한국어 지침도 포함하여 AI 이해도 향상.</li>
+                    <li><strong>자동 배포:</strong> GitHub 푸시 시 AWS Elastic Beanstalk에 자동 배포.</li>
+                    <li><strong>아카이브 자동 고정:</strong> 아카이브 채널에 저장된 메시지를 자동으로 상단에 고정.</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <h3>번역 품질 예시 📝</h3>
+                <ul>
+                    <li><strong>질문 보존:</strong> 
+                        <br><code>"가슴로고 만들때 라인위에 텍스트쓰는 방법으로 만든거야?"</code>
+                        <br>→ <code>"Did you make the chest logo by writing text above the line?"</code>
+                    </li>
+                    <li><strong>특수문자 보존:</strong>
+                        <br><code>"가슴로고 > 라인위에 텍스트"</code>
+                        <br>→ <code>"Chest logo > text above the line"</code>
+                    </li>
+                    <li><strong>고정 번역:</strong>
+                        <br><code>"연챠콜"</code> → <code>"Light Charcoal"</code>
+                    </li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <h3>채널별 아카이브 📁</h3>
+                <ul>
+                    <li><strong>자동 매핑:</strong> 각 채널별로 지정된 아카이브 채널에 자동 저장.</li>
+                    <li><strong>고정 기능:</strong> 아카이브에 저장된 메시지를 자동으로 상단에 고정.</li>
+                    <li><strong>에러 처리:</strong> 고정 실패 시 대안 방법으로 처리하여 안정성 확보.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="diagram-section">
+            <h2>전체 흐름도 (다이어그램)</h2>
+            <div class="diagram-placeholder">
+                <p>아래는 위 기능들이 어떻게 연결되어 작동하는지 보여주는 순서도.</p>
+                <pre>
+사용자 메시지
+      ↓
+(1. 양식인가?)
+      ├─ (예) →  [양식 처리] → [카드 생성] → [채널 전송] → [아카이브 저장 및 고정]
+      └─ (아니오) → [일반 번역] → [결과 전송]
+                </pre>
+                <p>사용자가 상태 버튼을 누르면, 별도의 '상태 관리' 흐름이 작동하여 기존 카드의 내용을 업데이트.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "version": "2025.01.23",
+    "description": "번역 시스템 적용 우선순위 및 머지 전략"
+  },
+  "priority": [
+    "exceptions.json",
+    "colors.json", 
+    "apparel_terms.json",
+    "phrases.json"
+  ],
+  "merge_strategy": {
+    "conflict_resolution": "highest_priority_wins",
+    "case_handling": "case_insensitive",
+    "space_handling": "normalize",
+    "word_boundary": "smart"
+  },
+  "processing_order": [
+    "pre_clean",
+    "typo_correction", 
+    "exception_preservation",
+    "fixed_dictionary_application",
+    "llm_translation",
+    "post_validation"
+  ],
+  "validation": {
+    "unit_preservation": true,
+    "symbol_preservation": true,
+    "fixed_term_verification": true,
+    "spacing_verification": true
+  }
+}

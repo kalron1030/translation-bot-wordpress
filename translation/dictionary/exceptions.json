@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "version": "2025.01.23",
+    "locale_from": "any",
+    "locale_to": "any",
+    "description": "예외 처리 및 보존 규칙"
+  },
+  "rules": {
+    "caseInsensitive": false,
+    "normalizeSpace": false,
+    "wordBoundary": "none"
+  },
+  "entries": [
+    {
+      "pattern": "résumé|café|piñata|naïve|façade",
+      "action": "preserve",
+      "description": "악센트/분음 부호가 포함된 단어 보존"
+    },
+    {
+      "pattern": "\\d+(\\.\\d+)?\\s+(cm|mm|m|km|inch|ft|yd|px|pt|em|rem|vw|vh|kg|g|lb|oz|ml|l|L|gal|qt|pt|°C|°F|℃|℉|%)",
+      "action": "preserve",
+      "description": "측정값과 단위 보존 (공백 있음)"
+    },
+    {
+      "pattern": "\\d+(\\.\\d+)?(cm|mm|m|km|inch|ft|yd|px|pt|em|rem|vw|vh|kg|g|lb|oz|ml|l|L|gal|qt|pt|°C|°F|℃|℉|%)",
+      "action": "preserve",
+      "description": "측정값과 단위 보존 (공백 없음)"
+    },
+    {
+      "pattern": "\\d+(\\.\\d+)?[Ll]",
+      "action": "preserve",
+      "description": "리터 단위 보존 (20L, 20l)"
+    },
+    {
+      "pattern": "\\d+(\\.\\d+)?\\s*x\\s*\\d+(\\.\\d+)?\\s*(cm|mm|m|km|inch|ft|yd|px|pt|em|rem|vw|vh)",
+      "action": "preserve",
+      "description": "측정값 곱셈 패턴 보존 (예: 5cm x 27cm)"
+    },
+    {
+      "pattern": "\\d+(\\.\\d+)?\\s*[+\\-*/=]\\s*\\d+(\\.\\d+)?\\s*(cm|mm|m|km|inch|ft|yd|px|pt|em|rem|vw|vh)",
+      "action": "preserve",
+      "description": "측정값 수학 연산 보존 (예: 10mm + 5mm)"
+    },
+    {
+      "pattern": "[>→]|>>|-->|->",
+      "action": "preserve",
+      "description": "화살표 기호 보존"
+    },
+    {
+      "pattern": "[+\\-*/=x]",
+      "action": "preserve",
+      "description": "수학 기호 보존"
+    },
+    {
+      "pattern": "DTG|DTF",
+      "action": "preserve",
+      "description": "기술 용어 약어 보존"
+    },
+    {
+      "pattern": "P-\\w+|E-\\w+",
+      "action": "preserve",
+      "description": "접두사가 포함된 색상명 보존"
+    }
+  ]
+}

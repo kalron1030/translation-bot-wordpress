@@ -1,0 +1,81 @@
+[33ma245e21[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m hasFixedTranslation 로직 수정 - 한국어/일본어가 있을 때만 true 반환
+[33m7fff503[m 딕셔너리 가이드라인 추가 및 디버깅 로그 추가
+[33m06ce4db[m 번역 로직 2단계로 변경 - 기존 딕셔너리 선처리 + LLM 번역
+[33m9c6924f[m HTML 번역 로직 개선 - LLM 우선 + 딕셔너리 후처리 방식으로 변경
+[33m44b6642[m 번역 로직 개선 - LLM 우선 + 딕셔너리 후처리 방식으로 변경
+[33m828ca17[m 번역 방향 결정 로직 개선 - 역번역 딕셔너리 매칭 추가
+[33m4ca2bec[m 양식 제외 채널 목록 업데이트 - 번역 전용 채널 명확히 구분
+[33m1c299c3[m Slack 봇 번역 로직 개선 - 줄별 처리 및 딕셔너리 매칭 강화
+[33m886cc62[m 번역 전용 채널 역번역 딕셔너리 매칭 로직 개선 - 영어→한국어 번역 강화
+[33md2b734e[m 영어 → 한국어 번역 디버깅 로그 추가
+[33m320ddd2[m 역번역 딕셔너리 매칭 로직 개선 - 하이픈 포함 단어 처리 수정
+[33m024734c[m AWS 배포 준비 완료 - 로깅 개선 및 배포 설정 최적화
+[33m85b097c[m Fix scope translation
+[33mb76ec3f[m Add request scope feature - support for clothing type specification (상의/하의 etc.)
+[33m1a05b60[m 팀명 라인에 수정/신규 포함 시 헤더 인식 로직 개선 - 팀명에 수정/신규가 포함되면 다음 라인부터 요청사항으로 처리
+[33m904b023[m 특수문자 보존 로직 개선: 다양한 화살표 패턴 및 수학 기호 대응
+[33mb503346[m 새 이미지 고정 번역 제거 (너무 구체적이어서 위험)
+[33me012624[m 투명도 번역을 Opacity로 수정
+[33m5979e3f[m 번역 품질 개선: 고정 번역 딕셔너리 확장 및 번역 로직 개선
+[33mbf758c9[m 양방향 번역 로직 완성: 한국어/일본어→영어, 영어→한국어 번역 지원
+[33me4fdb83[m 일본어 번역 로직 수정: 일본어도 번역 대상으로 인식
+[33m29fca98[m 양방향 번역 지원 및 일본어 번역 기능 추가
+[33m79ec139[m 번역 디버깅 로그 추가: Gemini API 호출 과정 추적
+[33m6bfa195[m 번역 품질 개선: 번역 실패 시 원본 반환 로직 수정 및 Gemini 프롬프트 개선
+[33m1f28f96[m Gemini API 번역 로직 대폭 개선 - 프롬프트 단순화 및 오류 처리 강화 - 번역 실패 시 원본 반환 로직 추가
+[33m078c0a6[m NodeCommand 설정 제거 - AWS Elastic Beanstalk 최신 버전 호환성 개선
+[33m788cb89[m AWS Elastic Beanstalk 설정 단순화 - NODE_ENV 추가
+[33m9899f97[m AWS Elastic Beanstalk 설정 파일 수정 - 지원되지 않는 staticfiles 설정 제거
+[33m1bb5e88[m 번역 로직 대폭 개선 - 단어 경계 제거로 고정 번역 매칭 강화 - 404디자인 등 숫자+한글 조합 고정 번역 추가
+[33m392d351[m 헤더 인식 및 파싱 로직 대폭 개선 - 팀명 끝 수정/신규 정확 감지하여 EDIT/NEW 헤더 설정 - 팀명과 디자인 요청사항 정확 분리 - 번역 누락 방지 로직 강화
+[33m1ca3452[m 디자인 요청 폼 번역 단어 대폭 추가 및 파싱 로직 개선
+[33m1a4f26d[m 번역 방향 결정 로직 개선 및 헤더 파싱 수정 - Gemini 프롬프트 개선 - 팀명에서 신규/수정 자동 제거 - 헤더 감지 범위를 헤더와 팀명으로 제한
+[33m1fe746f[m 번역 로직 대폭 개선 - 지능적 판단, 특수문자 처리, 고정 번역 1순위 보장
+[33ma9a9d61[m GitHub Actions 워크플로우 최신 버전으로 업데이트 - deprecated 경고 해결
+[33me905ca0[m Gemini 모델을 gemini-2.5-flash로 업그레이드 - 최신 모델로 빠르고 정확한 번역
+[33m0a5dc47[m Gemini 모델을 gemini-1.5-pro로 업그레이드 - 번역 품질 향상
+[33m505b44d[m Gemini API로 번역 엔진 변경 - 프롬프트 단순화 및 호환성 개선
+[33mdcd5d68[m 번역 품질 개선: 상하 번역 오류 수정 및 안쪽면 등 의류 용어 정확한 번역 추가
+[33m2a48182[m index.js 기능 수정 및 개선
+[33md91e158[m GPT-4 Turbo로 업그레이드: 비용 50-70% 절감 및 성능 향상
+[33mbc5a57b[m Sharp 라이브러리 추가: 실제 이미지 다운로드/최적화/재업로드 구현
+[33m4aae760[m 이미지 화질 최적화: Sharp 없이 URL 파라미터로 화질 60% 낮춤, 빠른 로딩 구현
+[33m74ae1ae[m Test enhanced image URL parameters: w=800&fit=scale
+[33m6dfee69[m Implement real image optimization: download and re-upload for size reduction
+[33m7183206[m Fix image optimization: width only to preserve aspect ratio
+[33m58916c0[m Update translation: 배번 -> Number
+[33mc355f71[m Enhance special character preservation: add more symbols and stronger guidelines
+[33m194142f[m Update HTML documentation with latest translation quality improvements
+[33m26e29f8[m Improve translation quality: add question detection and stronger tone preservation
+[33ma37a386[m Add missing features: team name parsing, translation quality, special character preservation
+[33m1e5a060[m Restore React to original message functionality
+[33m60b4363[m Restore all files and update index.js with improved features
+[33m5d781d6[m[33m ([m[1;32mtemp-branch[m[33m)[m Update index.js with improved translation features
+[33mc46e134[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m)[m 이미지 첨부 시 양식 처리 개선 및 디버깅 로그 추가
+[33mf3c1386[m 양식 파싱 로직 개선 및 헤더 처리 수정
+[33mdff65fa[m 상태 업데이트 시 text 필드 추가하여 경고 메시지 해결
+[33ma175321[m 상태 section block_id로 업데이트, Original Message 블록 제거, Status UI 개선
+[33m2c2b31f[m 상태 강조 section 및 작업자 context 블록 추가, UI 개선
+[33m08c3bbd[m context 블록 제거 및 message_deleted 번역 방지 강화
+[33maa0056c[m 리액션 코드 제거, 상태 텍스트만 변경
+[33m0cf1284[m 상태 변경 시 작업자 멘션 표시
+[33md02fc3d[m 상태 버튼 핸들러에 작성자 user 로그 추가
+[33m40e8689[m 상태 버튼 핸들러에 디버깅 로그 추가
+[33mbdbc98b[m 상태별 버튼 및 리액션 기능 추가
+[33ma315e45[m UI/UX 개선 및 아카이브 기능 추가
+[33md53feb0[m feat: 리액션 시스템 개선 및 특정 단어 처리 수정
+[33m24419ef[m feat: 양식에서 특정 단어 유지 기능 추가 및 리액션 시스템 개선
+[33ma2b39bb[m feat: 특정 단어 고정 응답 기능 추가
+[33md865da6[m fix: 빈 줄/공백은 번역 및 리스트에서 제외, 라벨만 출력
+[33m8228885[m fix: 헤더 제거 후 첫 빈 줄 삭제로 양식 파싱 정확도 개선
+[33m59c296b[m fix: 라벨 뒤 같은 줄 텍스트도 섹션에 포함되도록 파싱 개선
+[33m3be6299[m fix: 각 섹션이 비어 있어도 항상 카드 양식 출력
+[33m3207284[m fix: [NEW]/[EDIT]와 Team Name을 줄바꿈 header로 분리
+[33m6b3e6c1[m feat: [신규]/[수정] 영어 header, 숫자 줄 번역 제외 기능 추가
+[33m3083989[m fix: 팀명은 번역하지 않고 버튼 제거, 양식이 아니면 전체 번역만
+[33ma5879b9[m feat: Block Kit 카드 라벨을 영어로 변경
+[33m73d5178[m feat: 줄바꿈 유지 및 섹션별 카드형 번역 기능 추가
+[33md303749[m feat: 카드형 메시지 및 버튼 인터랙션 기능 추가
+[33m74ca6be[m fix: add Slack url_verification challenge handler
+[33m4adba04[m Fix: regenerate package-lock.json
+[33m5f7bb5f[m Initial commit: Slack translation bot
